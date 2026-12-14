@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 크리스마스 상품 추첨
 
-## Getting Started
+선린인터넷고 크리스마스 이벤트 웹앱입니다. 학교 Google 계정(`@sunrint.hs.kr`)으로 로그인하면 1인 1회 자동 추첨되고, 결과는 공개 시각 이후에 보입니다.
 
-First, run the development server:
+Next.js(App Router) + Supabase(Auth, Postgres).
+
+## 실행
+
+`.env.local`을 만듭니다.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm install
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase 설정
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Authentication에서 Google provider를 켜고, Redirect URL에 `<사이트 주소>/auth/callback`을 등록합니다.
 
-## Learn More
+데이터베이스에는 아래 항목이 있어야 합니다(생성 SQL은 이 저장소에 없습니다).
 
-To learn more about Next.js, take a look at the following resources:
+- `prizes`, `raffle_results` 테이블
+- `draw_christmas_prize()`: 재고가 있는 상품을 1인당 하나 배정합니다.
+- `get_my_christmas_prize()`: 본인 상품 이름만 돌려줍니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 이벤트 설정
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+학교 도메인과 결과 공개 시각은 `utils/event.ts`에서 바꿉니다. 도메인은 `draw_christmas_prize()`의 검사도 함께 바꿔야 합니다.

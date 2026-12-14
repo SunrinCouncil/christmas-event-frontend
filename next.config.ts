@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // next dev가 AGENTS.md를 만들지 않게 끈다.
+  agentRules: false,
   experimental: {
-    agentFeedback: true,
+    agentUpgrade: false,
   },
   cacheComponents: true,
   partialPrefetching: true,

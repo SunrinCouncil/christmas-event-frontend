@@ -6,6 +6,7 @@ import EntryForm from "@/components/EntryForm";
 import GiftScene from "@/components/GiftScene";
 import LoginButton from "@/components/LoginButton";
 import ReceiptUpload from "@/components/ReceiptUpload";
+import RibbonIntro from "@/components/RibbonIntro";
 import {
     ENTRY_CLOSE,
     LOGIN_ERROR_MESSAGES,
@@ -117,9 +118,12 @@ async function HomeContent({ searchParams }: HomeProps) {
     }
 
     return (
-        <Suspense fallback={<Shell>불러오는 중…</Shell>}>
-            <EntryStatus email={user.email} />
-        </Suspense>
+        <>
+            <RibbonIntro />
+            <Suspense fallback={<Shell>불러오는 중…</Shell>}>
+                <EntryStatus email={user.email} />
+            </Suspense>
+        </>
     );
 }
 

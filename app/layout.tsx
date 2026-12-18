@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import RibbonIntro from "@/components/RibbonIntro";
 import { sans } from "./fonts";
 import "./globals.css";
 
@@ -15,7 +14,6 @@ export default function RootLayout({
     return (
         <html lang="ko" className={sans.variable}>
             <body>
-                <RibbonIntro />
                 <div className="page-shell">{children}</div>
             </body>
         </html>

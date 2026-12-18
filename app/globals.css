@@ -13,7 +13,7 @@
     /* 크리스마스 배색: 동작은 빨강, 포인트는 초록. 흰 글씨 대비 5.26:1 */
     --color-action: #d22030;
     --color-action-hover: #bc1b2a;
-    --color-accent: #028450;
+    --color-accent: #027648;
     --color-weak: #ffeeee;
     --color-weak-fg: #d22030;
     --color-green-weak: #f0faf6;
@@ -40,6 +40,13 @@
     /* TDS Type roles from DESIGN.md */
     .t-h1 {
         font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+    }
+
+    .t-h2 {
+        font-size: 1.5rem;
         font-weight: 700;
         line-height: 1.35;
         letter-spacing: -0.02em;

@@ -221,39 +221,54 @@ async function EntryStatus({ email }: { email?: string }) {
 
     if (!prizeName) {
         return (
-            <Shell gift>
-                <h1 className="t-h1 mt-4">아쉽네요!</h1>
-                <p className="t-small mt-2 break-words text-body">{email}</p>
-
-                <div className="mt-6 rounded-[6px] bg-surface px-5 py-5">
-                    <p className="t-body font-semibold text-fg">
-                        이번에는 당첨되지 않았습니다.
+            <Shell>
+                <div className="flex flex-1 flex-col items-center pt-2 text-center">
+                    <div className="h-[150px] w-full">
+                        <GiftScene open />
+                    </div>
+                    <h1 className="t-h2 mt-2">아쉽네요!</h1>
+                    <p className="t-body mt-2 text-body">
+                        이번에는 당첨되지 않았어요.
+                        <br />
+                        다음 크리스마스 이벤트에서 다시 만나요.
                     </p>
-                    <p className="t-small mt-1 text-body">
-                        다음 크리스마스 이벤트에서 다시 만나요. 착오가 있는 것
-                        같으면 학생회에 문의해 주세요.
+                    <p className="t-caption mt-5 break-words text-body">
+                        {email}
                     </p>
+                    <div className="mt-auto w-full pt-10">
+                        <SignOutButton center />
+                    </div>
                 </div>
-
-                <SignOutButton />
             </Shell>
         );
     }
 
     return (
-        <Shell gift>
-            <h1 className="t-h1 mt-4">축하합니다!</h1>
-            <p className="t-small mt-2 break-words text-body">{email}</p>
-
-            <div className="mt-6 rounded-[6px] bg-surface px-5 py-5">
-                <p className="t-caption text-body">당첨 상품</p>
-                <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
-                    {prizeName}
+        <Shell>
+            <div className="flex flex-1 flex-col items-center pt-2 text-center">
+                <div className="h-[150px] w-full">
+                    <GiftScene open />
+                </div>
+                <h1 className="t-h1 mt-2">축하합니다!</h1>
+                <p className="t-body mt-2 break-words text-body">
+                    {email}님이 당첨되셨어요.
                 </p>
-            </div>
 
-            <ReceiptUpload />
-            <SignOutButton />
+                <div className="mt-6 w-full rounded-[10px] bg-surface px-5 py-6">
+                    <p className="t-caption text-body">당첨 상품</p>
+                    <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
+                        {prizeName}
+                    </p>
+                </div>
+
+                <div className="w-full text-left">
+                    <ReceiptUpload />
+                </div>
+
+                <div className="mt-auto w-full pt-10">
+                    <SignOutButton center />
+                </div>
+            </div>
         </Shell>
     );
 }
@@ -278,9 +293,12 @@ function Shell({
     );
 }
 
-function SignOutButton() {
+function SignOutButton({ center = false }: { center?: boolean }) {
     return (
-        <form action={signOut} className="mt-auto pt-10">
+        <form
+            action={signOut}
+            className={`mt-auto pt-10 ${center ? "text-center" : ""}`}
+        >
             <button
                 type="submit"
                 className="tds-focus t-small rounded-[6px] font-semibold text-body underline underline-offset-4 transition-colors hover:text-fg"

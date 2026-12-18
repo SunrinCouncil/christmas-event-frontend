@@ -122,10 +122,10 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             });
 
             const gift = new THREE.Group();
-            const BODY_H = 1.4;
+            const BODY_H = 1.35;
 
             const body = new THREE.Mesh(
-                new THREE.BoxGeometry(1.7, BODY_H, 1.7),
+                new THREE.BoxGeometry(1.6, BODY_H, 1.6),
                 paperWrap,
             );
             body.position.y = -BODY_H / 2;
@@ -134,11 +134,11 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             const lidGroup = new THREE.Group();
 
             const rimSlab = new THREE.Mesh(
-                new THREE.BoxGeometry(1.94, 0.1, 1.94),
+                new THREE.BoxGeometry(1.84, 0.1, 1.84),
                 rimMat,
             );
             const slab = new THREE.Mesh(
-                new THREE.BoxGeometry(1.88, 0.2, 1.88),
+                new THREE.BoxGeometry(1.78, 0.2, 1.78),
                 lidMat,
             );
             slab.position.y = 0.15;
@@ -148,74 +148,106 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             // 리본은 통째로 한 그룹. 인트로에서 이 그룹이 풀려 떨어진다.
             const ribbonGroup = new THREE.Group();
 
-            const BAND = 0.38;
+            const BAND = 0.34;
             const bandFront = new THREE.Mesh(
-                new THREE.BoxGeometry(BAND, BODY_H + 0.02, 1.74),
+                new THREE.BoxGeometry(BAND, BODY_H + 0.02, 1.64),
                 goldMat,
             );
             bandFront.position.y = -BODY_H / 2;
             const bandSide = new THREE.Mesh(
-                new THREE.BoxGeometry(1.66, BODY_H + 0.02, BAND),
+                new THREE.BoxGeometry(1.64, BODY_H + 0.02, BAND),
                 goldMat,
             );
             bandSide.position.y = -BODY_H / 2;
             ribbonGroup.add(bandFront, bandSide);
 
             const lidBandFront = new THREE.Mesh(
-                new THREE.BoxGeometry(BAND, 0.28, 1.95),
+                new THREE.BoxGeometry(BAND, 0.28, 1.8),
                 goldMat,
             );
-            lidBandFront.position.y = 0.16;
+            lidBandFront.position.y = 0.15;
             const lidBandSide = new THREE.Mesh(
-                new THREE.BoxGeometry(1.95, 0.28, BAND),
+                new THREE.BoxGeometry(1.8, 0.28, BAND),
                 goldMat,
             );
-            lidBandSide.position.y = 0.16;
+            lidBandSide.position.y = 0.15;
             ribbonGroup.add(lidBandFront, lidBandSide);
 
-            const bigLoop = new THREE.TorusGeometry(0.21, 0.062, 18, 40);
-            const smallLoop = new THREE.TorusGeometry(0.115, 0.045, 14, 32);
+            const bigLoop = new THREE.TorusGeometry(0.2, 0.06, 18, 40);
+            const smallLoop = new THREE.TorusGeometry(0.11, 0.042, 14, 32);
 
             for (const side of [-1, 1]) {
                 const outer = new THREE.Mesh(bigLoop, goldMat);
-                outer.position.set(side * 0.2, 0.34, 0);
-                outer.rotation.set(0, side * 0.35, side * 0.75);
-                outer.scale.set(1.3, 1, 0.55);
+                outer.position.set(side * 0.19, 0.36, 0);
+                outer.rotation.set(0, side * 0.4, side * 0.7);
+                outer.scale.set(1.4, 1, 0.5);
                 ribbonGroup.add(outer);
 
                 const inner = new THREE.Mesh(smallLoop, goldMat);
-                inner.position.set(side * 0.09, 0.42, 0);
-                inner.rotation.set(0, side * 0.25, side * 0.35);
-                inner.scale.set(1.15, 1, 0.6);
+                inner.position.set(side * 0.08, 0.46, 0);
+                inner.rotation.set(0, side * 0.22, side * 0.3);
+                inner.scale.set(1.2, 1, 0.55);
                 ribbonGroup.add(inner);
 
                 const tail = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.14, 0.46, 0.02),
+                    new THREE.BoxGeometry(0.13, 0.42, 0.02),
                     goldMat,
                 );
-                tail.position.set(side * 0.18, -0.02, 0.97);
-                tail.rotation.set(-0.08, side * 0.12, side * 0.18);
+                tail.position.set(side * 0.17, -0.04, 0.93);
+                tail.rotation.set(-0.06, side * 0.1, side * 0.14);
                 ribbonGroup.add(tail);
             }
 
             const knot = new THREE.Mesh(
-                new THREE.SphereGeometry(0.11, 24, 18),
+                new THREE.SphereGeometry(0.1, 24, 18),
                 goldMat,
             );
-            knot.position.y = 0.33;
+            knot.position.y = 0.35;
             ribbonGroup.add(knot);
 
             gift.add(ribbonGroup);
             gift.rotation.x = -0.06;
             scene.add(gift);
 
+            // 바닥 그림자: 상자가 뜬 느낌을 없앤다
+            const shadowCanvas = document.createElement("canvas");
+            shadowCanvas.width = 128;
+            shadowCanvas.height = 128;
+            const shadowCtx = shadowCanvas.getContext("2d");
+            if (shadowCtx) {
+                const gradient = shadowCtx.createRadialGradient(
+                    64,
+                    64,
+                    0,
+                    64,
+                    64,
+                    64,
+                );
+                gradient.addColorStop(0, "rgba(25,31,40,0.26)");
+                gradient.addColorStop(0.55, "rgba(25,31,40,0.1)");
+                gradient.addColorStop(1, "rgba(25,31,40,0)");
+                shadowCtx.fillStyle = gradient;
+                shadowCtx.fillRect(0, 0, 128, 128);
+                const shadow = new THREE.Mesh(
+                    new THREE.PlaneGeometry(2.7, 2.7),
+                    new THREE.MeshBasicMaterial({
+                        map: new THREE.CanvasTexture(shadowCanvas),
+                        transparent: true,
+                        depthWrite: false,
+                    }),
+                );
+                shadow.rotation.x = -Math.PI / 2;
+                shadow.position.y = -BODY_H - 0.02;
+                scene.add(shadow);
+            }
+
             // 눈: 천천히 내려오고 바닥에 닿으면 위로 돌아간다
-            const SNOW = 120;
+            const SNOW = 90;
             const positions = new Float32Array(SNOW * 3);
             for (let i = 0; i < SNOW; i += 1) {
-                positions[i * 3] = (Math.random() - 0.5) * 5.5;
+                positions[i * 3] = (Math.random() - 0.5) * 5.2;
                 positions[i * 3 + 1] = Math.random() * 4 - 1.4;
-                positions[i * 3 + 2] = (Math.random() - 0.5) * 2.6 - 0.5;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 2.4 - 0.6;
             }
             const snowGeometry = new THREE.BufferGeometry();
             snowGeometry.setAttribute(
@@ -225,10 +257,10 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             const snow = new THREE.Points(
                 snowGeometry,
                 new THREE.PointsMaterial({
-                    color: 0xffffff,
-                    size: 0.032,
+                    color: 0xc7d3e2,
+                    size: 0.03,
                     transparent: true,
-                    opacity: 0.8,
+                    opacity: 0.9,
                     depthWrite: false,
                 }),
             );

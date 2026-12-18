@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
 const RED = 0x8c0f1b;
 const RED_LID = 0xc01a28;
@@ -97,27 +98,55 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             rim.position.set(-3.5, 1.2, -4);
             scene.add(rim);
 
+            // 종이 질감: 아주 옅은 입자 노이즈
+            const grainCanvas = document.createElement("canvas");
+            grainCanvas.width = 128;
+            grainCanvas.height = 128;
+            const grainCtx = grainCanvas.getContext("2d");
+            if (grainCtx) {
+                grainCtx.fillStyle = "#ffffff";
+                grainCtx.fillRect(0, 0, 128, 128);
+                for (let i = 0; i < 2600; i += 1) {
+                    const shade = 205 + Math.floor(Math.random() * 50);
+                    grainCtx.fillStyle = `rgb(${shade},${shade},${shade})`;
+                    grainCtx.fillRect(
+                        Math.random() * 128,
+                        Math.random() * 128,
+                        1,
+                        1,
+                    );
+                }
+            }
+            const grain = new THREE.CanvasTexture(grainCanvas);
+            grain.wrapS = THREE.RepeatWrapping;
+            grain.wrapT = THREE.RepeatWrapping;
+            grain.repeat.set(2, 2);
+
             const paperWrap = new THREE.MeshStandardMaterial({
                 color: RED,
-                roughness: 0.62,
+                map: grain,
+                roughness: 0.58,
                 metalness: 0,
                 envMapIntensity: 0.3,
             });
             const lidMat = new THREE.MeshStandardMaterial({
                 color: RED_LID,
-                roughness: 0.58,
+                map: grain,
+                roughness: 0.54,
                 metalness: 0,
                 envMapIntensity: 0.3,
             });
             const rimMat = new THREE.MeshStandardMaterial({
                 color: RED_RIM,
-                roughness: 0.65,
+                roughness: 0.62,
                 envMapIntensity: 0.25,
             });
-            const goldMat = new THREE.MeshStandardMaterial({
+            const goldMat = new THREE.MeshPhysicalMaterial({
                 color: GOLD,
-                roughness: 0.26,
+                roughness: 0.3,
                 metalness: 0.85,
+                clearcoat: 1,
+                clearcoatRoughness: 0.25,
                 transparent: true,
             });
 
@@ -125,7 +154,7 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             const BODY_H = 1.35;
 
             const body = new THREE.Mesh(
-                new THREE.BoxGeometry(1.6, BODY_H, 1.6),
+                new RoundedBoxGeometry(1.6, BODY_H, 1.6, 4, 0.045),
                 paperWrap,
             );
             body.position.y = -BODY_H / 2;
@@ -133,21 +162,21 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
 
             // 뚜껑을 열면 드러나는 안쪽 (빈 상자)
             const inside = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.5, 1.5),
+                new THREE.PlaneGeometry(1.48, 1.48),
                 new THREE.MeshBasicMaterial({ color: 0x4a0a12 }),
             );
             inside.rotation.x = -Math.PI / 2;
-            inside.position.y = 0.006;
+            inside.position.y = 0.012;
             gift.add(inside);
 
             const lidGroup = new THREE.Group();
 
             const rimSlab = new THREE.Mesh(
-                new THREE.BoxGeometry(1.84, 0.1, 1.84),
+                new RoundedBoxGeometry(1.84, 0.1, 1.84, 3, 0.03),
                 rimMat,
             );
             const slab = new THREE.Mesh(
-                new THREE.BoxGeometry(1.78, 0.2, 1.78),
+                new RoundedBoxGeometry(1.78, 0.2, 1.78, 4, 0.045),
                 lidMat,
             );
             slab.position.y = 0.15;
@@ -182,21 +211,36 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             lidBandSide.position.y = 0.15;
             ribbonGroup.add(lidBandFront, lidBandSide);
 
-            const bigLoop = new THREE.TorusGeometry(0.2, 0.06, 18, 40);
-            const smallLoop = new THREE.TorusGeometry(0.11, 0.042, 14, 32);
-
             for (const side of [-1, 1]) {
-                const outer = new THREE.Mesh(bigLoop, goldMat);
-                outer.position.set(side * 0.19, 0.36, 0);
-                outer.rotation.set(0, side * 0.4, side * 0.7);
-                outer.scale.set(1.4, 1, 0.5);
-                ribbonGroup.add(outer);
+                // 큰 고리: 매듭에서 나와 밖으로 돌아 들어오는 곡선
+                const bigCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(side * 0.04, 0.36, 0),
+                    new THREE.Vector3(side * 0.22, 0.52, 0.06),
+                    new THREE.Vector3(side * 0.44, 0.43, 0),
+                    new THREE.Vector3(side * 0.37, 0.27, -0.04),
+                    new THREE.Vector3(side * 0.06, 0.34, 0),
+                ]);
+                const big = new THREE.Mesh(
+                    new THREE.TubeGeometry(bigCurve, 48, 0.058, 12, false),
+                    goldMat,
+                );
+                big.scale.set(1, 1, 0.72);
+                ribbonGroup.add(big);
 
-                const inner = new THREE.Mesh(smallLoop, goldMat);
-                inner.position.set(side * 0.08, 0.46, 0);
-                inner.rotation.set(0, side * 0.22, side * 0.3);
-                inner.scale.set(1.2, 1, 0.55);
-                ribbonGroup.add(inner);
+                // 작은 고리: 큰 고리 위로 한 겹 더
+                const smallCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(side * 0.03, 0.4, 0),
+                    new THREE.Vector3(side * 0.12, 0.6, 0.03),
+                    new THREE.Vector3(side * 0.25, 0.54, 0),
+                    new THREE.Vector3(side * 0.17, 0.41, -0.03),
+                    new THREE.Vector3(side * 0.04, 0.39, 0),
+                ]);
+                const small = new THREE.Mesh(
+                    new THREE.TubeGeometry(smallCurve, 40, 0.046, 10, false),
+                    goldMat,
+                );
+                small.scale.set(1, 1, 0.72);
+                ribbonGroup.add(small);
 
                 const tail = new THREE.Mesh(
                     new THREE.BoxGeometry(0.13, 0.42, 0.02),

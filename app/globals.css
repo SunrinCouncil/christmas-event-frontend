@@ -10,11 +10,13 @@
     --color-line: #e5e8eb;
     --color-primary: #3182f6;
     --color-primary-hover: #2272eb;
-    /* DESIGN.md known gap: white on #3182f6 is 3.71:1. Filled actions use blue700 (5.42:1). */
-    --color-action: #1b64da;
-    --color-action-hover: #1957c2;
-    --color-weak: #e8f3ff;
-    --color-weak-fg: #1b64da;
+    /* 크리스마스 배색: 동작은 빨강, 포인트는 초록. 흰 글씨 대비 5.26:1 */
+    --color-action: #d22030;
+    --color-action-hover: #bc1b2a;
+    --color-accent: #028450;
+    --color-weak: #ffeeee;
+    --color-weak-fg: #d22030;
+    --color-green-weak: #f0faf6;
     --color-danger: #e42939;
     --font-sans: var(--font-noto), "Pretendard Variable", Pretendard, system-ui,
         sans-serif;
@@ -90,8 +92,8 @@
 
     .tds-focus:focus-visible {
         box-shadow:
-            0 0 0 1px #8ac0ff,
-            0 0 0 3px #b8d9ff;
+            0 0 0 1px #f66570,
+            0 0 0 3px #ffd4d6;
     }
 }
 

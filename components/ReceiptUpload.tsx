@@ -55,7 +55,7 @@ export default function ReceiptUpload() {
 
             <div className="mt-4 flex gap-2">
                 <label
-                    className={`${PICK_BUTTON} flex-1 bg-weak text-weak-fg`}
+                    className={`${PICK_BUTTON} flex-1 bg-green-weak text-accent`}
                     style={{ height: 48 }}
                 >
                     사진 찍기

@@ -103,7 +103,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                             key={prize.rank}
                             className="flex items-baseline gap-3 border-b border-line py-2.5 last:border-b-0"
                         >
-                            <span className="t-small w-8 shrink-0 font-semibold text-weak-fg">
+                            <span className="t-small w-8 shrink-0 font-semibold text-accent">
                                 {prize.rank}등
                             </span>
                             <span className="t-small text-fg">{prize.name}</span>

@@ -172,7 +172,7 @@ async function EntryStatus({ email }: { email?: string }) {
         }
 
         return (
-            <Shell>
+            <Shell gift>
                 <h1 className="t-h3 mt-4">칭찬 인증서로 응모하기</h1>
                 <p className="t-small mt-2 break-words text-body">{email}</p>
                 <EntryForm />
@@ -183,7 +183,7 @@ async function EntryStatus({ email }: { email?: string }) {
 
     if (!(await hasDatePassed(REVEAL_DATE))) {
         return (
-            <Shell>
+            <Shell gift>
                 <h1 className="t-h3 mt-4">응모가 완료되었습니다.</h1>
                 <p className="t-small mt-2 break-words text-body">
                     {email} · {entry.teacher_name} 선생님
@@ -221,7 +221,7 @@ async function EntryStatus({ email }: { email?: string }) {
     }
 
     return (
-        <Shell>
+        <Shell gift>
             <h1 className="t-h1 mt-4">축하합니다!</h1>
             <p className="t-small mt-2 break-words text-body">{email}</p>
 
@@ -238,10 +238,21 @@ async function EntryStatus({ email }: { email?: string }) {
     );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+function Shell({
+    children,
+    gift = false,
+}: {
+    children: ReactNode;
+    gift?: boolean;
+}) {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-10 pb-8">
             <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
+            {gift ? (
+                <div className="mt-2 h-[140px] shrink-0">
+                    <GiftScene open />
+                </div>
+            ) : null}
             {children}
         </main>
     );

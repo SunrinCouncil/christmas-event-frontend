@@ -101,7 +101,13 @@ export default function RibbonIntro() {
             <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col px-6 pt-10 pb-8">
                 <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
 
-                <div className="relative flex-1">
+                <div
+                    className={`relative flex-1 origin-top transition-all duration-500 ${
+                        isLeaving
+                            ? "-translate-y-[22vh] scale-[0.5] opacity-0"
+                            : "translate-y-0 scale-100 opacity-100"
+                    }`}
+                >
                     <GiftScene ribbon={pull} open={isReleased} />
                 </div>
 

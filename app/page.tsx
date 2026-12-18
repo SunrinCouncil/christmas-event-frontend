@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import LoginButton from "@/components/LoginButton";
+import ReceiptUpload from "@/components/ReceiptUpload";
 import {
     LOGIN_ERROR_MESSAGES,
     REVEAL_DATE,
@@ -163,6 +164,7 @@ async function DrawStatus({ email }: { email?: string }) {
                     {prizeName}
                 </p>
             </div>
+            <ReceiptUpload />
         </>
     );
 }

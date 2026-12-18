@@ -151,7 +151,9 @@ export default function RibbonIntro() {
                         밀어서 열기
                     </span>
                     <div
-                        className="absolute top-1 left-1 flex h-12 w-12 items-center justify-center rounded-full bg-action text-white shadow-[0_2px_6px_rgba(25,31,40,0.18)]"
+                        className={`absolute top-1 left-1 flex h-12 w-12 items-center justify-center rounded-full bg-action text-white shadow-[0_2px_6px_rgba(25,31,40,0.18)] ${
+                            isReleased ? "" : "pulse-ring"
+                        }`}
                         style={{
                             transform: `translateX(${pull * travel}px)`,
                             transition: isDragging

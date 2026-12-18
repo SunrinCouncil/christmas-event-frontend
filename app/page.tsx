@@ -6,6 +6,7 @@ import EntryForm from "@/components/EntryForm";
 import GiftScene from "@/components/GiftScene";
 import LoginButton from "@/components/LoginButton";
 import ReceiptUpload from "@/components/ReceiptUpload";
+import ResultReveal from "@/components/ResultReveal";
 import RibbonIntro from "@/components/RibbonIntro";
 import {
     ENTRY_CLOSE,
@@ -21,6 +22,22 @@ const ENTRY_PERIOD_LABEL = "12월 21일 ~ 12월 24일";
 const REVEAL_DAY_LABEL = "12월 28일";
 
 const ALERT = "t-small mt-4 rounded-[6px] bg-[#ffeeee] px-4 py-3 text-danger";
+
+// 당첨 화면 색종이. 서버와 클라이언트가 같은 배치를 그리도록 고정된 계산만 쓴다.
+const CONFETTI_COLORS = ["#d22030", "#ee3746", "#027648", "#e8b04b", "#ffc342"];
+const CONFETTI = Array.from({ length: 26 }, (_, index) => {
+    const rand = (seed: number) => {
+        const value = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
+        return value - Math.floor(value);
+    };
+    return {
+        left: Math.round(rand(1) * 96),
+        delay: Math.round(rand(2) * 900),
+        duration: 1800 + Math.round(rand(3) * 1000),
+        drift: Math.round((rand(4) - 0.5) * 180),
+        color: CONFETTI_COLORS[index % CONFETTI_COLORS.length],
+    };
+});
 
 type HomeProps = {
     searchParams: Promise<{ error?: string }>;
@@ -227,65 +244,89 @@ async function EntryStatus({ email }: { email?: string }) {
     if (!prizeName) {
         return (
             <Shell>
-                <div className="flex flex-1 flex-col items-center pt-2 text-center">
-                    <div className="h-[150px] w-full">
-                        <GiftScene open />
+                <ResultReveal>
+                    <div className="flex flex-1 flex-col items-center pt-2 text-center">
+                        <div className="h-[150px] w-full">
+                            <GiftScene open />
+                        </div>
+                        <h1 className="t-h2 pop mt-2">아쉽네요!</h1>
+                        <p
+                            className="t-body rise mt-2 text-body"
+                            style={{ animationDelay: "140ms" }}
+                        >
+                            이번에는 당첨되지 않았어요.
+                            <br />
+                            다음 크리스마스 이벤트에서 다시 만나요.
+                        </p>
+                        <p className="t-caption rise mt-5 break-words text-body">
+                            {email}
+                        </p>
+                        <div className="mt-auto w-full pt-10">
+                            <SignOutButton center />
+                        </div>
                     </div>
-                    <h1 className="t-h2 pop mt-2">아쉽네요!</h1>
-                    <p
-                        className="t-body rise mt-2 text-body"
-                        style={{ animationDelay: "140ms" }}
-                    >
-                        이번에는 당첨되지 않았어요.
-                        <br />
-                        다음 크리스마스 이벤트에서 다시 만나요.
-                    </p>
-                    <p className="t-caption mt-5 break-words text-body">
-                        {email}
-                    </p>
-                    <div className="mt-auto w-full pt-10">
-                        <SignOutButton center />
-                    </div>
-                </div>
+                </ResultReveal>
             </Shell>
         );
     }
 
     return (
         <Shell>
-            <div className="flex flex-1 flex-col items-center pt-2 text-center">
-                <div className="h-[150px] w-full">
-                    <GiftScene open />
-                </div>
-                <h1 className="t-h1 pop mt-2">축하합니다!</h1>
-                <p
-                    className="t-body rise mt-2 break-words text-body"
-                    style={{ animationDelay: "140ms" }}
-                >
-                    {email}님이 당첨되셨어요.
-                </p>
-
-                <div
-                    className="rise mt-6 w-full rounded-[10px] bg-surface px-5 py-6"
-                    style={{ animationDelay: "220ms" }}
-                >
-                    <p className="t-caption text-body">당첨 상품</p>
-                    <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
-                        {prizeName}
+            <ResultReveal>
+                <div className="relative flex flex-1 flex-col items-center overflow-hidden pt-2 text-center">
+                    <div
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0 overflow-hidden"
+                    >
+                        {CONFETTI.map((bit, index) => (
+                            <span
+                                key={index}
+                                className="confetti"
+                                style={
+                                    {
+                                        left: `${bit.left}%`,
+                                        background: bit.color,
+                                        animationDelay: `${bit.delay}ms`,
+                                        animationDuration: `${bit.duration}ms`,
+                                        "--drift": `${bit.drift}px`,
+                                    } as React.CSSProperties
+                                }
+                            />
+                        ))}
+                    </div>
+                    <div className="h-[150px] w-full">
+                        <GiftScene open />
+                    </div>
+                    <h1 className="t-h1 pop mt-2">축하합니다!</h1>
+                    <p
+                        className="t-body rise mt-2 break-words text-body"
+                        style={{ animationDelay: "140ms" }}
+                    >
+                        {email}님이 당첨되셨어요.
                     </p>
-                </div>
 
-                <div
-                    className="rise w-full text-left"
-                    style={{ animationDelay: "300ms" }}
-                >
-                    <ReceiptUpload />
-                </div>
+                    <div
+                        className="rise mt-6 w-full rounded-[10px] bg-surface px-5 py-6"
+                        style={{ animationDelay: "220ms" }}
+                    >
+                        <p className="t-caption text-body">당첨 상품</p>
+                        <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
+                            {prizeName}
+                        </p>
+                    </div>
 
-                <div className="mt-auto w-full pt-10">
-                    <SignOutButton center />
+                    <div
+                        className="rise w-full text-left"
+                        style={{ animationDelay: "300ms" }}
+                    >
+                        <ReceiptUpload />
+                    </div>
+
+                    <div className="mt-auto w-full pt-10">
+                        <SignOutButton center />
+                    </div>
                 </div>
-            </div>
+            </ResultReveal>
         </Shell>
     );
 }

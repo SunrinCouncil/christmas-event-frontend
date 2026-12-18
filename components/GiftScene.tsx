@@ -304,10 +304,12 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
                 const pull = Math.min(Math.max(ribbonRef.current, 0), 1);
                 const opened = openRef.current;
 
-                gift.rotation.y = 0.5 + Math.sin(elapsed * 0.4) * 0.38;
-                gift.position.y = Math.sin(elapsed * 0.8) * 0.05;
+                gift.rotation.y = 0.5 + Math.sin(elapsed * 0.55) * 0.5;
+                gift.position.y = Math.sin(elapsed * 0.9) * 0.07;
                 // 당기는 동안 상자가 살짝 떨린다
-                gift.rotation.z = Math.sin(elapsed * 26) * 0.012 * pull;
+                gift.rotation.z =
+                    Math.sin(elapsed * 1.1) * 0.025 +
+                    Math.sin(elapsed * 26) * 0.012 * pull;
 
                 const ribbonTarget = opened ? -2.6 : -0.04 * pull;
                 ribbonGroup.position.y +=

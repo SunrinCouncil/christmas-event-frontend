@@ -87,13 +87,22 @@ export default function EntryForm() {
 
     return (
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col">
-            <h2 className="t-body font-semibold text-fg">칭찬 인증서</h2>
-            <p className="t-small mt-1 text-body">
+            <h2
+                className="t-body rise font-semibold text-fg"
+                style={{ animationDelay: "40ms" }}
+            >
+                칭찬 인증서
+            </h2>
+            <p
+                className="t-small rise mt-1 text-body"
+                style={{ animationDelay: "90ms" }}
+            >
                 선생님 싸인이 보이게 사진을 찍어 올려 주세요.
             </p>
 
             <label
-                className="tds-focus mt-3 flex cursor-pointer flex-col items-center justify-center rounded-[14px] border border-line bg-surface px-4 py-6 text-center transition-colors hover:bg-[#eceff2]"
+                className="tds-focus rise mt-3 flex cursor-pointer flex-col items-center justify-center rounded-[14px] border border-line bg-surface px-4 py-6 text-center transition-[background-color,transform] duration-150 hover:bg-[#eceff2] active:scale-[0.985]"
+                style={{ animationDelay: "140ms" }}
             >
                 <span className="t-small font-semibold text-fg">
                     {fileName ? "다른 사진으로 바꾸기" : "사진 찍기 · 앨범에서 선택"}
@@ -115,7 +124,8 @@ export default function EntryForm() {
 
             <label
                 htmlFor="teacher-name"
-                className="t-small mt-5 font-semibold text-fg"
+                className="t-small rise mt-5 font-semibold text-fg"
+                style={{ animationDelay: "190ms" }}
             >
                 싸인해 주신 선생님 성함
             </label>
@@ -125,14 +135,21 @@ export default function EntryForm() {
                 onChange={(event) => setTeacherName(event.target.value)}
                 placeholder="예) 김선린"
                 autoComplete="off"
-                className="tds-focus t-body mt-2 w-full rounded-[10px] border border-line px-4 py-3 text-fg placeholder:text-muted"
+                className="tds-focus t-body rise mt-2 w-full rounded-[10px] border border-line px-4 py-3 text-fg transition-colors placeholder:text-muted focus:border-[#f66570]"
+                style={{ animationDelay: "230ms" }}
             />
 
-            <div className="mt-5 rounded-[6px] bg-[#fff4f4] px-4 py-3">
+            <div
+                className="rise mt-5 rounded-[6px] bg-[#fff4f4] px-4 py-3"
+                style={{ animationDelay: "280ms" }}
+            >
                 <p className="t-small leading-relaxed text-danger">{WARNING}</p>
             </div>
 
-            <label className="mt-4 flex cursor-pointer items-start gap-3">
+            <label
+                className="rise mt-4 flex cursor-pointer items-start gap-3"
+                style={{ animationDelay: "320ms" }}
+            >
                 <input
                     type="checkbox"
                     checked={agreed}
@@ -143,7 +160,7 @@ export default function EntryForm() {
             </label>
 
             {error ? (
-                <p role="alert" className="t-small mt-4 text-danger">
+                <p role="alert" className="t-small rise mt-4 text-danger">
                     {error}
                 </p>
             ) : null}
@@ -151,10 +168,20 @@ export default function EntryForm() {
             <button
                 type="submit"
                 disabled={isSubmitting}
-                className="tds-focus t-body mt-6 w-full rounded-[16px] bg-action px-5 font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-50"
-                style={{ height: 56 }}
+                className="tds-focus t-body rise mt-6 flex w-full items-center justify-center gap-2 rounded-[16px] bg-action px-5 font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-60"
+                style={{ height: 56, animationDelay: "370ms" }}
             >
-                {isSubmitting ? "올리는 중…" : "응모하기"}
+                {isSubmitting ? (
+                    <>
+                        <span
+                            aria-hidden
+                            className="spin inline-block h-4 w-4 rounded-full border-2 border-white/40 border-t-white"
+                        />
+                        올리는 중…
+                    </>
+                ) : (
+                    "응모하기"
+                )}
             </button>
         </form>
     );

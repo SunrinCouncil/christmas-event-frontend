@@ -49,7 +49,7 @@ export default function ReceiptUpload() {
                 <img
                     src={previewUrl}
                     alt="선택한 수령 인증 사진 미리보기"
-                    className="mt-4 max-h-52 w-full rounded-[6px] object-cover"
+                    className="rise mt-4 max-h-52 w-full rounded-[6px] border border-line object-cover"
                 />
             ) : null}
 
@@ -91,7 +91,7 @@ export default function ReceiptUpload() {
                 <button
                     type="button"
                     onClick={() => setIsSubmitted(true)}
-                    className="tds-focus t-small mt-2 w-full rounded-[14px] bg-action font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96]"
+                    className="tds-focus t-small rise mt-2 w-full rounded-[14px] bg-action font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96]"
                     style={{ height: 48 }}
                 >
                     인증 사진 올리기

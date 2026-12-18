@@ -92,6 +92,35 @@
         }
     }
 
+    .pop {
+        animation: pop 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pop {
+        0% {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        60% {
+            opacity: 1;
+            transform: scale(1.03);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .spin {
+        animation: spin 700ms linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
     /* TDS keyboard focus contract: 1px #8ac0ff + 3px #b8d9ff */
     .tds-focus {
         outline: none;
@@ -105,7 +134,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .rise {
+    .rise,
+    .pop,
+    .spin {
         animation: none;
     }
 

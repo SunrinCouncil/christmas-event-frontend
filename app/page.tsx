@@ -170,8 +170,13 @@ async function EntryStatus({ email }: { email?: string }) {
 
         return (
             <Shell gift="tied">
-                <h1 className="t-h3 mt-4">칭찬 인증서로 응모하기</h1>
-                <p className="t-small mt-2 break-words text-body">{email}</p>
+                <h1 className="t-h3 rise mt-4">칭찬 인증서로 응모하기</h1>
+                <p
+                    className="t-small rise mt-2 break-words text-body"
+                    style={{ animationDelay: "80ms" }}
+                >
+                    {email}
+                </p>
                 <EntryForm />
                 <SignOutButton />
             </Shell>
@@ -183,7 +188,7 @@ async function EntryStatus({ email }: { email?: string }) {
             <>
                 <RibbonIntro />
                 <Shell gift="open">
-                    <h1 className="t-h3 mt-4">응모가 완료되었습니다.</h1>
+                    <h1 className="t-h3 pop mt-4">응모가 완료되었습니다.</h1>
                     <p className="t-small mt-2 break-words text-body">
                         {email} · {entry.teacher_name} 선생님
                     </p>
@@ -226,8 +231,11 @@ async function EntryStatus({ email }: { email?: string }) {
                     <div className="h-[150px] w-full">
                         <GiftScene open />
                     </div>
-                    <h1 className="t-h2 mt-2">아쉽네요!</h1>
-                    <p className="t-body mt-2 text-body">
+                    <h1 className="t-h2 pop mt-2">아쉽네요!</h1>
+                    <p
+                        className="t-body rise mt-2 text-body"
+                        style={{ animationDelay: "140ms" }}
+                    >
                         이번에는 당첨되지 않았어요.
                         <br />
                         다음 크리스마스 이벤트에서 다시 만나요.
@@ -249,19 +257,28 @@ async function EntryStatus({ email }: { email?: string }) {
                 <div className="h-[150px] w-full">
                     <GiftScene open />
                 </div>
-                <h1 className="t-h1 mt-2">축하합니다!</h1>
-                <p className="t-body mt-2 break-words text-body">
+                <h1 className="t-h1 pop mt-2">축하합니다!</h1>
+                <p
+                    className="t-body rise mt-2 break-words text-body"
+                    style={{ animationDelay: "140ms" }}
+                >
                     {email}님이 당첨되셨어요.
                 </p>
 
-                <div className="mt-6 w-full rounded-[10px] bg-surface px-5 py-6">
+                <div
+                    className="rise mt-6 w-full rounded-[10px] bg-surface px-5 py-6"
+                    style={{ animationDelay: "220ms" }}
+                >
                     <p className="t-caption text-body">당첨 상품</p>
                     <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
                         {prizeName}
                     </p>
                 </div>
 
-                <div className="w-full text-left">
+                <div
+                    className="rise w-full text-left"
+                    style={{ animationDelay: "300ms" }}
+                >
                     <ReceiptUpload />
                 </div>
 

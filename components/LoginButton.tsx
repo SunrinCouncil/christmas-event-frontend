@@ -31,11 +31,16 @@ export default function LoginButton() {
 
     return (
         <>
-            <button type="button" onClick={handleLogin} disabled={isLoading}>
-                {isLoading ? "로그인 페이지로 이동 중..." : "Google 계정으로 로그인"}
+            <button
+                type="button"
+                onClick={handleLogin}
+                disabled={isLoading}
+                className="mt-8 w-full rounded-full bg-pine-900 px-6 py-3.5 text-[15px] font-semibold text-cream-50 transition-colors hover:bg-pine-800 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 focus-visible:outline-none disabled:opacity-60"
+            >
+                {isLoading ? "로그인 페이지로 이동 중…" : "Google 계정으로 로그인"}
             </button>
             {hasFailed && (
-                <p role="alert">
+                <p role="alert" className="mt-3 text-sm text-berry-600">
                     로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.
                 </p>
             )}

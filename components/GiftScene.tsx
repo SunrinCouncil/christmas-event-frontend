@@ -103,7 +103,7 @@ export default function GiftScene() {
         const resize = () => {
             const { clientWidth, clientHeight } = host;
             if (!clientWidth || !clientHeight) return;
-            renderer.setSize(clientWidth, clientHeight, false);
+            renderer.setSize(clientWidth, clientHeight);
             camera.aspect = clientWidth / clientHeight;
             camera.updateProjectionMatrix();
         };
@@ -148,5 +148,11 @@ export default function GiftScene() {
         };
     }, []);
 
-    return <div ref={hostRef} className="h-full w-full" aria-hidden />;
+    return (
+        <div
+            ref={hostRef}
+            className="h-full w-full overflow-hidden [&>canvas]:h-full [&>canvas]:w-full"
+            aria-hidden
+        />
+    );
 }

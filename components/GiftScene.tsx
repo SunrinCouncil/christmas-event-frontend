@@ -42,242 +42,19 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             return;
         }
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.domElement.style.display = "block";
-        host.appendChild(renderer.domElement);
-
-        const scene = new THREE.Scene();
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-        const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-        camera.position.set(0, 0.85, 4.9);
-        camera.lookAt(0, -0.24, 0);
-
-        scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e2d6, 0.25));
-
-        const key = new THREE.DirectionalLight(0xffffff, 1.0);
-        key.position.set(3, 4.5, 5);
-        scene.add(key);
-
-        const rim = new THREE.DirectionalLight(0xffc342, 0.35);
-        rim.position.set(-3.5, 1.2, -4);
-        scene.add(rim);
-
-        const paperWrap = new THREE.MeshStandardMaterial({
-            color: RED,
-            roughness: 0.62,
-            metalness: 0,
-            envMapIntensity: 0.3,
-        });
-        const lidMat = new THREE.MeshStandardMaterial({
-            color: RED_LID,
-            roughness: 0.58,
-            metalness: 0,
-            envMapIntensity: 0.3,
-        });
-        const rimMat = new THREE.MeshStandardMaterial({
-            color: RED_RIM,
-            roughness: 0.65,
-            envMapIntensity: 0.25,
-        });
-        const goldMat = new THREE.MeshStandardMaterial({
-            color: GOLD,
-            roughness: 0.26,
-            metalness: 0.85,
-            transparent: true,
-        });
-
-        const gift = new THREE.Group();
-        const BODY_H = 1.4;
-
-        const body = new THREE.Mesh(
-            new THREE.BoxGeometry(1.7, BODY_H, 1.7),
-            paperWrap,
-        );
-        body.position.y = -BODY_H / 2;
-        gift.add(body);
-
-        // 뚜껑
-        const lidGroup = new THREE.Group();
-
-        const rimSlab = new THREE.Mesh(
-            new THREE.BoxGeometry(1.94, 0.1, 1.94),
-            rimMat,
-        );
-        const slab = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.2, 1.88), lidMat);
-        slab.position.y = 0.15;
-        lidGroup.add(rimSlab, slab);
-        gift.add(lidGroup);
-
-        // 리본은 통째로 한 그룹. 인트로에서 이 그룹이 풀려 떨어진다.
-        const ribbonGroup = new THREE.Group();
-
-        const BAND = 0.38;
-        const bandFront = new THREE.Mesh(
-            new THREE.BoxGeometry(BAND, BODY_H + 0.02, 1.74),
-            goldMat,
-        );
-        bandFront.position.y = -BODY_H / 2;
-        const bandSide = new THREE.Mesh(
-            new THREE.BoxGeometry(1.66, BODY_H + 0.02, BAND),
-            goldMat,
-        );
-        bandSide.position.y = -BODY_H / 2;
-        ribbonGroup.add(bandFront, bandSide);
-
-        const lidBandFront = new THREE.Mesh(
-            new THREE.BoxGeometry(BAND, 0.28, 1.95),
-            goldMat,
-        );
-        lidBandFront.position.y = 0.16;
-        const lidBandSide = new THREE.Mesh(
-            new THREE.BoxGeometry(1.95, 0.28, BAND),
-            goldMat,
-        );
-        lidBandSide.position.y = 0.16;
-        ribbonGroup.add(lidBandFront, lidBandSide);
-
-        // 매듭: 좌우 큰 고리, 위 작은 고리 둘, 가운데 마디
-        const bigLoop = new THREE.TorusGeometry(0.21, 0.062, 18, 40);
-        const smallLoop = new THREE.TorusGeometry(0.115, 0.045, 14, 32);
-
-        for (const side of [-1, 1]) {
-            const outer = new THREE.Mesh(bigLoop, goldMat);
-            outer.position.set(side * 0.2, 0.34, 0);
-            outer.rotation.set(0, side * 0.35, side * 0.75);
-            outer.scale.set(1.3, 1, 0.55);
-            ribbonGroup.add(outer);
-
-            const inner = new THREE.Mesh(smallLoop, goldMat);
-            inner.position.set(side * 0.09, 0.42, 0);
-            inner.rotation.set(0, side * 0.25, side * 0.35);
-            inner.scale.set(1.15, 1, 0.6);
-            ribbonGroup.add(inner);
-        }
-
-        for (const side of [-1, 1]) {
-            const tail = new THREE.Mesh(
-                new THREE.BoxGeometry(0.14, 0.46, 0.02),
-                goldMat,
-            );
-            tail.position.set(side * 0.18, -0.02, 0.97);
-            tail.rotation.set(-0.08, side * 0.12, side * 0.18);
-            ribbonGroup.add(tail);
-        }
-
-        const knot = new THREE.Mesh(
-            new THREE.SphereGeometry(0.11, 24, 18),
-            goldMat,
-        );
-        knot.position.y = 0.33;
-        ribbonGroup.add(knot);
-
-        gift.add(ribbonGroup);
-
-        gift.rotation.x = -0.06;
-        scene.add(gift);
-
-        const SNOW = 120;
-        const positions = new Float32Array(SNOW * 3);
-        for (let i = 0; i < SNOW; i += 1) {
-            positions[i * 3] = (Math.random() - 0.5) * 5.5;
-            positions[i * 3 + 1] = Math.random() * 4 - 1.4;
-            positions[i * 3 + 2] = (Math.random() - 0.5) * 2.6 - 0.5;
-        }
-        const snowGeometry = new THREE.BufferGeometry();
-        snowGeometry.setAttribute(
-            "position",
-            new THREE.BufferAttribute(positions, 3),
-        );
-        const snow = new THREE.Points(
-            snowGeometry,
-            new THREE.PointsMaterial({
-                color: 0xffffff,
-                size: 0.032,
-                transparent: true,
-                opacity: 0.8,
-                depthWrite: false,
-            }),
-        );
-        scene.add(snow);
-
-        const resize = () => {
-            const { clientWidth, clientHeight } = host;
-            if (!clientWidth || !clientHeight) return;
-            renderer.setSize(clientWidth, clientHeight);
-
-            const aspect = clientWidth / clientHeight;
-            camera.aspect = aspect;
-            // 세로로 긴 무대에서는 상자가 잘리지 않게 카메라를 뒤로 물린다.
-            camera.position.z = Math.max(
-                4.9,
-                1.25 / (Math.tan(Math.PI / 12) * aspect),
-            );
-            camera.updateProjectionMatrix();
-        };
-        resize();
-
-        const observer = new ResizeObserver(resize);
-        observer.observe(host);
-
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const clock = new THREE.Clock();
         let frame = 0;
+        let observer: ResizeObserver | null = null;
+        let pmrem: THREE.PMREMGenerator | null = null;
+        let scene: THREE.Scene | null = null;
+        let disposed = false;
 
-        const draw = () => {
-            const elapsed = clock.getElapsedTime();
-            const pull = Math.min(Math.max(ribbonRef.current, 0), 1);
-            const opened = openRef.current;
-
-            gift.rotation.y = 0.5 + Math.sin(elapsed * 0.4) * 0.38;
-            gift.position.y = Math.sin(elapsed * 0.8) * 0.05;
-            // 당기는 동안 상자가 살짝 떨린다
-            gift.rotation.z = Math.sin(elapsed * 26) * 0.012 * pull;
-
-            const ribbonTarget = opened ? -2.6 : -0.04 * pull;
-            ribbonGroup.position.y += (ribbonTarget - ribbonGroup.position.y) * 0.1;
-            ribbonGroup.rotation.z +=
-                ((opened ? 0.9 : Math.sin(pull * 9) * 0.06 * pull) -
-                    ribbonGroup.rotation.z) *
-                0.1;
-            goldMat.opacity += ((opened ? 0 : 1) - goldMat.opacity) * 0.1;
-
-            const lidTarget = opened
-                ? 1.15
-                : Math.max(0, Math.sin(elapsed * 0.55)) * 0.035;
-            lidGroup.position.y += (lidTarget - lidGroup.position.y) * 0.09;
-            lidGroup.rotation.x +=
-                ((opened ? -0.85 : 0) - lidGroup.rotation.x) * 0.09;
-
-            const drops = snowGeometry.attributes.position as THREE.BufferAttribute;
-            for (let i = 0; i < SNOW; i += 1) {
-                drops.setY(i, drops.getY(i) - 0.004 - (i % 5) * 0.0006);
-                if (drops.getY(i) < -1.6) drops.setY(i, 2.6);
-            }
-            drops.needsUpdate = true;
-
-            if (!document.hidden) renderer.render(scene, camera);
-            frame = requestAnimationFrame(draw);
-        };
-
-        if (still) {
-            gift.rotation.y = 0.5;
-            if (openRef.current) {
-                ribbonGroup.visible = false;
-                lidGroup.position.y = 1.15;
-                lidGroup.rotation.x = -0.85;
-            }
-            renderer.render(scene, camera);
-        } else {
-            frame = requestAnimationFrame(draw);
-        }
-
-        return () => {
+        const cleanup = () => {
+            if (disposed) return;
+            disposed = true;
             cancelAnimationFrame(frame);
-            observer.disconnect();
-            pmrem.dispose();
-            scene.traverse((object) => {
+            observer?.disconnect();
+            pmrem?.dispose();
+            scene?.traverse((object) => {
                 const mesh = object as THREE.Mesh;
                 mesh.geometry?.dispose();
                 const material = mesh.material;
@@ -287,6 +64,255 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             renderer.dispose();
             renderer.domElement.remove();
         };
+
+        // 3D는 장식이다. 어떤 이유로 실패해도 페이지는 그대로 떠야 한다.
+        try {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.domElement.style.display = "block";
+            host.appendChild(renderer.domElement);
+
+            scene = new THREE.Scene();
+
+            try {
+                pmrem = new THREE.PMREMGenerator(renderer);
+                scene.environment = pmrem.fromScene(
+                    new RoomEnvironment(),
+                    0.04,
+                ).texture;
+            } catch (envError) {
+                console.error("환경 반사를 만들지 못했습니다:", envError);
+            }
+
+            const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+            camera.position.set(0, 0.85, 4.9);
+            camera.lookAt(0, -0.24, 0);
+
+            scene.add(new THREE.HemisphereLight(0xffffff, 0xe8e2d6, 0.25));
+
+            const key = new THREE.DirectionalLight(0xffffff, 1.0);
+            key.position.set(3, 4.5, 5);
+            scene.add(key);
+
+            const rim = new THREE.DirectionalLight(0xffc342, 0.35);
+            rim.position.set(-3.5, 1.2, -4);
+            scene.add(rim);
+
+            const paperWrap = new THREE.MeshStandardMaterial({
+                color: RED,
+                roughness: 0.62,
+                metalness: 0,
+                envMapIntensity: 0.3,
+            });
+            const lidMat = new THREE.MeshStandardMaterial({
+                color: RED_LID,
+                roughness: 0.58,
+                metalness: 0,
+                envMapIntensity: 0.3,
+            });
+            const rimMat = new THREE.MeshStandardMaterial({
+                color: RED_RIM,
+                roughness: 0.65,
+                envMapIntensity: 0.25,
+            });
+            const goldMat = new THREE.MeshStandardMaterial({
+                color: GOLD,
+                roughness: 0.26,
+                metalness: 0.85,
+                transparent: true,
+            });
+
+            const gift = new THREE.Group();
+            const BODY_H = 1.4;
+
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.7, BODY_H, 1.7),
+                paperWrap,
+            );
+            body.position.y = -BODY_H / 2;
+            gift.add(body);
+
+            const lidGroup = new THREE.Group();
+
+            const rimSlab = new THREE.Mesh(
+                new THREE.BoxGeometry(1.94, 0.1, 1.94),
+                rimMat,
+            );
+            const slab = new THREE.Mesh(
+                new THREE.BoxGeometry(1.88, 0.2, 1.88),
+                lidMat,
+            );
+            slab.position.y = 0.15;
+            lidGroup.add(rimSlab, slab);
+            gift.add(lidGroup);
+
+            // 리본은 통째로 한 그룹. 인트로에서 이 그룹이 풀려 떨어진다.
+            const ribbonGroup = new THREE.Group();
+
+            const BAND = 0.38;
+            const bandFront = new THREE.Mesh(
+                new THREE.BoxGeometry(BAND, BODY_H + 0.02, 1.74),
+                goldMat,
+            );
+            bandFront.position.y = -BODY_H / 2;
+            const bandSide = new THREE.Mesh(
+                new THREE.BoxGeometry(1.66, BODY_H + 0.02, BAND),
+                goldMat,
+            );
+            bandSide.position.y = -BODY_H / 2;
+            ribbonGroup.add(bandFront, bandSide);
+
+            const lidBandFront = new THREE.Mesh(
+                new THREE.BoxGeometry(BAND, 0.28, 1.95),
+                goldMat,
+            );
+            lidBandFront.position.y = 0.16;
+            const lidBandSide = new THREE.Mesh(
+                new THREE.BoxGeometry(1.95, 0.28, BAND),
+                goldMat,
+            );
+            lidBandSide.position.y = 0.16;
+            ribbonGroup.add(lidBandFront, lidBandSide);
+
+            const bigLoop = new THREE.TorusGeometry(0.21, 0.062, 18, 40);
+            const smallLoop = new THREE.TorusGeometry(0.115, 0.045, 14, 32);
+
+            for (const side of [-1, 1]) {
+                const outer = new THREE.Mesh(bigLoop, goldMat);
+                outer.position.set(side * 0.2, 0.34, 0);
+                outer.rotation.set(0, side * 0.35, side * 0.75);
+                outer.scale.set(1.3, 1, 0.55);
+                ribbonGroup.add(outer);
+
+                const inner = new THREE.Mesh(smallLoop, goldMat);
+                inner.position.set(side * 0.09, 0.42, 0);
+                inner.rotation.set(0, side * 0.25, side * 0.35);
+                inner.scale.set(1.15, 1, 0.6);
+                ribbonGroup.add(inner);
+
+                const tail = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.14, 0.46, 0.02),
+                    goldMat,
+                );
+                tail.position.set(side * 0.18, -0.02, 0.97);
+                tail.rotation.set(-0.08, side * 0.12, side * 0.18);
+                ribbonGroup.add(tail);
+            }
+
+            const knot = new THREE.Mesh(
+                new THREE.SphereGeometry(0.11, 24, 18),
+                goldMat,
+            );
+            knot.position.y = 0.33;
+            ribbonGroup.add(knot);
+
+            gift.add(ribbonGroup);
+            gift.rotation.x = -0.06;
+            scene.add(gift);
+
+            // 눈: 천천히 내려오고 바닥에 닿으면 위로 돌아간다
+            const SNOW = 120;
+            const positions = new Float32Array(SNOW * 3);
+            for (let i = 0; i < SNOW; i += 1) {
+                positions[i * 3] = (Math.random() - 0.5) * 5.5;
+                positions[i * 3 + 1] = Math.random() * 4 - 1.4;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 2.6 - 0.5;
+            }
+            const snowGeometry = new THREE.BufferGeometry();
+            snowGeometry.setAttribute(
+                "position",
+                new THREE.BufferAttribute(positions, 3),
+            );
+            const snow = new THREE.Points(
+                snowGeometry,
+                new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.032,
+                    transparent: true,
+                    opacity: 0.8,
+                    depthWrite: false,
+                }),
+            );
+            scene.add(snow);
+
+            const resize = () => {
+                const { clientWidth, clientHeight } = host;
+                if (!clientWidth || !clientHeight) return;
+                renderer.setSize(clientWidth, clientHeight);
+
+                const aspect = clientWidth / clientHeight;
+                camera.aspect = aspect;
+                // 세로로 긴 무대에서는 상자가 잘리지 않게 카메라를 뒤로 물린다.
+                camera.position.z = Math.max(
+                    4.9,
+                    1.25 / (Math.tan(Math.PI / 12) * aspect),
+                );
+                camera.updateProjectionMatrix();
+            };
+            resize();
+
+            observer = new ResizeObserver(resize);
+            observer.observe(host);
+
+            const still = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            const clock = new THREE.Clock();
+
+            const draw = () => {
+                const elapsed = clock.getElapsedTime();
+                const pull = Math.min(Math.max(ribbonRef.current, 0), 1);
+                const opened = openRef.current;
+
+                gift.rotation.y = 0.5 + Math.sin(elapsed * 0.4) * 0.38;
+                gift.position.y = Math.sin(elapsed * 0.8) * 0.05;
+                // 당기는 동안 상자가 살짝 떨린다
+                gift.rotation.z = Math.sin(elapsed * 26) * 0.012 * pull;
+
+                const ribbonTarget = opened ? -2.6 : -0.04 * pull;
+                ribbonGroup.position.y +=
+                    (ribbonTarget - ribbonGroup.position.y) * 0.1;
+                ribbonGroup.rotation.z +=
+                    ((opened ? 0.9 : Math.sin(pull * 9) * 0.06 * pull) -
+                        ribbonGroup.rotation.z) *
+                    0.1;
+                goldMat.opacity += ((opened ? 0 : 1) - goldMat.opacity) * 0.1;
+
+                const lidTarget = opened
+                    ? 1.15
+                    : Math.max(0, Math.sin(elapsed * 0.55)) * 0.035;
+                lidGroup.position.y += (lidTarget - lidGroup.position.y) * 0.09;
+                lidGroup.rotation.x +=
+                    ((opened ? -0.85 : 0) - lidGroup.rotation.x) * 0.09;
+
+                const drops = snowGeometry.attributes
+                    .position as THREE.BufferAttribute;
+                for (let i = 0; i < SNOW; i += 1) {
+                    drops.setY(i, drops.getY(i) - 0.004 - (i % 5) * 0.0006);
+                    if (drops.getY(i) < -1.6) drops.setY(i, 2.6);
+                }
+                drops.needsUpdate = true;
+
+                if (!document.hidden) renderer.render(scene!, camera);
+                frame = requestAnimationFrame(draw);
+            };
+
+            if (still) {
+                gift.rotation.y = 0.5;
+                if (openRef.current) {
+                    ribbonGroup.visible = false;
+                    lidGroup.position.y = 1.15;
+                    lidGroup.rotation.x = -0.85;
+                }
+                renderer.render(scene, camera);
+            } else {
+                frame = requestAnimationFrame(draw);
+            }
+        } catch (error) {
+            console.error("선물 상자를 그리지 못했습니다:", error);
+            cleanup();
+        }
+
+        return cleanup;
     }, []);
 
     return (

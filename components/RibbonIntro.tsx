@@ -34,7 +34,15 @@ export default function RibbonIntro() {
         if (!isActive) return;
 
         root.classList.add("intro-active");
-        return () => root.classList.remove("intro-active");
+        // 어떤 이유로 인트로가 끝나지 않아도 페이지가 영영 숨는 일이 없게 한다.
+        const watchdog = window.setTimeout(
+            () => root.classList.remove("intro-active"),
+            6000,
+        );
+        return () => {
+            window.clearTimeout(watchdog);
+            root.classList.remove("intro-active");
+        };
     }, [isActive]);
 
     useEffect(() => {
@@ -44,6 +52,12 @@ export default function RibbonIntro() {
         }, 450);
         return () => window.clearTimeout(reveal);
     }, [isReleased]);
+
+    useEffect(() => {
+        if (isLeaving) {
+            document.documentElement.classList.remove("intro-active");
+        }
+    }, [isLeaving]);
 
     useEffect(() => {
         const track = trackRef.current;

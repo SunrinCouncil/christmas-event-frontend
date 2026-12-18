@@ -118,12 +118,9 @@ async function HomeContent({ searchParams }: HomeProps) {
     }
 
     return (
-        <>
-            <RibbonIntro />
-            <Suspense fallback={<Shell>불러오는 중…</Shell>}>
-                <EntryStatus email={user.email} />
-            </Suspense>
-        </>
+        <Suspense fallback={<Shell>불러오는 중…</Shell>}>
+            <EntryStatus email={user.email} />
+        </Suspense>
     );
 }
 
@@ -172,7 +169,7 @@ async function EntryStatus({ email }: { email?: string }) {
         }
 
         return (
-            <Shell gift>
+            <Shell gift="tied">
                 <h1 className="t-h3 mt-4">칭찬 인증서로 응모하기</h1>
                 <p className="t-small mt-2 break-words text-body">{email}</p>
                 <EntryForm />
@@ -183,17 +180,20 @@ async function EntryStatus({ email }: { email?: string }) {
 
     if (!(await hasDatePassed(REVEAL_DATE))) {
         return (
-            <Shell gift>
-                <h1 className="t-h3 mt-4">응모가 완료되었습니다.</h1>
-                <p className="t-small mt-2 break-words text-body">
-                    {email} · {entry.teacher_name} 선생님
-                </p>
-                <p className="t-small mt-4 text-body">
-                    당첨 발표는 {REVEAL_DAY_LABEL}입니다. 그날 다시 접속해
-                    확인해 주세요.
-                </p>
-                <SignOutButton />
-            </Shell>
+            <>
+                <RibbonIntro />
+                <Shell gift="open">
+                    <h1 className="t-h3 mt-4">응모가 완료되었습니다.</h1>
+                    <p className="t-small mt-2 break-words text-body">
+                        {email} · {entry.teacher_name} 선생님
+                    </p>
+                    <p className="t-small mt-4 text-body">
+                        당첨 발표는 {REVEAL_DAY_LABEL}입니다. 그날 다시 접속해
+                        확인해 주세요.
+                    </p>
+                    <SignOutButton />
+                </Shell>
+            </>
         );
     }
 
@@ -275,17 +275,17 @@ async function EntryStatus({ email }: { email?: string }) {
 
 function Shell({
     children,
-    gift = false,
+    gift,
 }: {
     children: ReactNode;
-    gift?: boolean;
+    gift?: "tied" | "open";
 }) {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-10 pb-8">
             <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
             {gift ? (
                 <div className="mt-2 h-[140px] shrink-0">
-                    <GiftScene open />
+                    <GiftScene open={gift === "open"} />
                 </div>
             ) : null}
             {children}

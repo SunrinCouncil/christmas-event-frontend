@@ -73,6 +73,8 @@ export default function EntryForm() {
 
             if (rpcError) throw rpcError;
 
+            // 응모가 끝났으니, 완료 화면에서 선물 상자 열기 인트로를 한 번 재생한다.
+            sessionStorage.setItem("christmas-intro-pending", "1");
             router.refresh();
         } catch (submitError) {
             console.error("응모 등록에 실패했습니다:", submitError);

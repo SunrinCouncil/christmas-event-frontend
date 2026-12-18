@@ -6,6 +6,7 @@ import GiftScene from "@/components/GiftScene";
 
 const THRESHOLD = 0.65;
 const KNOB = 56;
+const PENDING_KEY = "christmas-intro-pending";
 
 // 첫 접속 때 한 번: 리본을 옆으로 밀어 풀면 사이트로 들어간다.
 export default function RibbonIntro() {
@@ -24,6 +25,9 @@ export default function RibbonIntro() {
         if (new URLSearchParams(window.location.search).get("intro") === "off") {
             return;
         }
+
+        // 응모를 막 마친 사람에게만 연다. 이미 응모한 사람이 다시 들어오면 열지 않는다.
+        if (sessionStorage.getItem(PENDING_KEY) !== "1") return;
 
         const timer = window.setTimeout(() => setIsActive(true), 0);
         return () => window.clearTimeout(timer);
@@ -75,6 +79,7 @@ export default function RibbonIntro() {
 
     const finish = () => {
         setIsReleased(true);
+        sessionStorage.removeItem(PENDING_KEY);
         window.setTimeout(() => setIsLeaving(true), 900);
         window.setTimeout(() => setIsActive(false), 1500);
     };

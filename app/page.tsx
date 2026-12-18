@@ -32,7 +32,7 @@ type HomeProps = {
 export default function Home({ searchParams }: HomeProps) {
     return (
         <main className="card-in rounded-3xl bg-cream-50 p-7 text-ink-900 shadow-2xl shadow-pine-950/60 ring-1 ring-cream-50/10 sm:p-9">
-            <p className="mb-8 text-xs font-semibold tracking-[0.2em] text-gold-500 uppercase">
+            <p className="mb-8 text-xs font-semibold tracking-[0.2em] text-pine-800 uppercase">
                 선린인터넷고 · 크리스마스 이벤트
             </p>
             <Suspense fallback={<p className="text-ink-600">불러오는 중…</p>}>
@@ -157,7 +157,7 @@ async function DrawStatus({ email }: { email?: string }) {
                 축하합니다!
             </h1>
             <div className="mt-5 rounded-2xl border border-gold-400/40 bg-white/60 px-5 py-6 text-center">
-                <p className="text-xs font-semibold tracking-[0.18em] text-gold-500 uppercase">
+                <p className="text-xs font-semibold tracking-[0.18em] text-pine-800 uppercase">
                     당첨 상품
                 </p>
                 <p className="mt-2 font-display text-2xl leading-snug font-bold break-words text-pine-900">

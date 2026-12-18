@@ -51,7 +51,7 @@ export default function ReceiptUpload() {
             ) : null}
 
             <div className="mt-4 flex gap-2">
-                <label className="flex-1 cursor-pointer rounded-full bg-pine-900 px-4 py-2.5 text-center text-sm font-semibold text-cream-50 transition-colors hover:bg-pine-800">
+                <label className="flex-1 cursor-pointer rounded-full bg-pine-900 px-4 py-2.5 text-center text-sm font-semibold text-cream-50 transition-colors hover:bg-pine-800 focus-within:ring-2 focus-within:ring-gold-500 focus-within:ring-offset-2 focus-within:ring-offset-cream-50">
                     사진 찍기
                     <input
                         type="file"
@@ -61,7 +61,7 @@ export default function ReceiptUpload() {
                         onChange={(event) => handlePick(event.target.files?.[0])}
                     />
                 </label>
-                <label className="flex-1 cursor-pointer rounded-full border border-ink-900/20 px-4 py-2.5 text-center text-sm font-semibold text-pine-900 transition-colors hover:bg-cream-100">
+                <label className="flex-1 cursor-pointer rounded-full border border-ink-900/20 px-4 py-2.5 text-center text-sm font-semibold text-pine-900 transition-colors hover:bg-cream-100 focus-within:ring-2 focus-within:ring-gold-500 focus-within:ring-offset-2 focus-within:ring-offset-cream-50">
                     앨범에서 선택
                     <input
                         type="file"
@@ -82,7 +82,7 @@ export default function ReceiptUpload() {
                 <button
                     type="button"
                     onClick={() => setIsSubmitted(true)}
-                    className="mt-3 w-full rounded-full border border-gold-400 bg-gold-400/20 px-4 py-2.5 text-sm font-bold text-pine-900 transition-colors hover:bg-gold-400/35"
+                    className="mt-3 w-full rounded-full border border-gold-400 bg-gold-400/20 px-4 py-2.5 text-sm font-bold text-pine-900 transition-colors hover:bg-gold-400/35 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 focus-visible:outline-none"
                 >
                     인증 사진 올리기
                 </button>

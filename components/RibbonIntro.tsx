@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import GiftScene from "@/components/GiftScene";
 
 const THRESHOLD = 0.65;
@@ -106,7 +107,8 @@ export default function RibbonIntro() {
 
     if (!isActive) return null;
 
-    return (
+    // 페이지(.page-shell)가 인트로 동안 숨겨지므로, 오버레이는 body로 빼서 같이 숨지 않게 한다.
+    return createPortal(
         <div
             className={`fixed inset-0 z-50 flex flex-col bg-canvas transition-opacity duration-500 ${
                 isLeaving ? "pointer-events-none opacity-0" : "opacity-100"
@@ -175,6 +177,7 @@ export default function RibbonIntro() {
                     건너뛰기
                 </button>
             </div>
-        </div>
+        </div>,
+        document.body,
     );
 }

@@ -16,7 +16,7 @@ export default function RootLayout({
         <html lang="ko" className={sans.variable}>
             <body>
                 <RibbonIntro />
-                {children}
+                <div className="page-shell">{children}</div>
             </body>
         </html>
     );

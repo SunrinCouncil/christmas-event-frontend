@@ -28,6 +28,23 @@ export default function RibbonIntro() {
         return () => window.clearTimeout(timer);
     }, []);
 
+    // 인트로가 떠 있는 동안 페이지는 상자 뒤에 숨어 있다가, 뚜껑이 열리면 올라온다.
+    useEffect(() => {
+        const root = document.documentElement;
+        if (!isActive) return;
+
+        root.classList.add("intro-active");
+        return () => root.classList.remove("intro-active");
+    }, [isActive]);
+
+    useEffect(() => {
+        if (!isReleased) return;
+        const reveal = window.setTimeout(() => {
+            document.documentElement.classList.remove("intro-active");
+        }, 450);
+        return () => window.clearTimeout(reveal);
+    }, [isReleased]);
+
     useEffect(() => {
         const track = trackRef.current;
         if (!track) return;

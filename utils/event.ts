@@ -3,7 +3,58 @@
 // 바꿀 때는 DB 함수 draw_christmas_prize의 도메인 검사도 같이 바꿔야함.
 export const SCHOOL_DOMAIN = "sunrint.hs.kr";
 
-export const REVEAL_DATE = new Date("2026-12-13T00:00:00+09:00");
+// 응모 12/21~12/24, 발표 12/28 (2026년, 한국 시간)
+export const ENTRY_OPEN = new Date("2026-12-21T00:00:00+09:00");
+export const ENTRY_CLOSE = new Date("2026-12-24T23:59:59+09:00");
+export const REVEAL_DATE = new Date("2026-12-28T00:00:00+09:00");
+
+// 2026-12-16 결제 내역 기준. 총 28명. 금액은 사이트에 공개하지 않는다.
+export const PRIZES = [
+    {
+        rank: 1,
+        count: 1,
+        name: "4K 빔프로젝터",
+        product: "PYHO 4K 스마트 빔프로젝터 (MX10Ultra)",
+    },
+    {
+        rank: 2,
+        count: 2,
+        name: "포토 프린터",
+        product: "샤오미 휴대용 포토 프린터 1S",
+    },
+    {
+        rank: 3,
+        count: 3,
+        name: "오르골 스노우볼",
+        product: "에이폼 크리스마스 오르골 트리 스노우볼 대형",
+    },
+    {
+        rank: 4,
+        count: 4,
+        name: "랜턴 워터볼 무드등",
+        product: "제이컴퍼니 사각 랜턴 워터볼 무드등 10.5×28cm",
+    },
+    {
+        rank: 5,
+        count: 5,
+        name: "LED 라이트바",
+        product: "비상 라이트바 게이밍 모니터 간접조명 LED바 세트",
+    },
+    {
+        rank: 6,
+        count: 6,
+        name: "별빛 프로젝터 무드등",
+        product: "디에스가추몰 USB 별빛 프로젝터 무드등 디스크 6종",
+    },
+    {
+        rank: 7,
+        count: 7,
+        name: "LED 트리 블럭",
+        product: "디폼블럭 8mm LED 크리스마스 트리 만들기 1인세트",
+    },
+] as const;
+
+export const TOTAL_WINNERS = PRIZES.reduce((sum, prize) => sum + prize.count, 0);
 
 export const LOGIN_ERROR_MESSAGES = {
     invalid_domain: "학교 이메일 계정으로만 참여할 수 있습니다.",

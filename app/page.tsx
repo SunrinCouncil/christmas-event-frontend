@@ -3,9 +3,11 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import LoginButton from "@/components/LoginButton";
+import GiftScene from "@/components/GiftScene";
 import ReceiptUpload from "@/components/ReceiptUpload";
 import {
     LOGIN_ERROR_MESSAGES,
+    PRIZES,
     REVEAL_DATE,
     type LoginError,
 } from "@/utils/event";
@@ -20,6 +22,9 @@ const REVEAL_DATE_LABEL = new Intl.DateTimeFormat("ko-KR", {
     minute: "2-digit",
     hourCycle: "h23",
 }).format(REVEAL_DATE);
+
+const ENTRY_PERIOD_LABEL = "12월 21일 ~ 12월 24일";
+const REVEAL_DAY_LABEL = "12월 28일";
 
 const ALERT = "t-small mt-4 rounded-[6px] bg-[#ffeeee] px-4 py-3 text-danger";
 
@@ -48,12 +53,66 @@ async function HomeContent({ searchParams }: HomeProps) {
 
         return (
             <Shell>
-                <h1 className="t-h1 mt-4">크리스마스 상품 추첨</h1>
-                <p className="t-body mt-3 text-body">
-                    학교 계정으로 로그인하면 즉시 자동 추첨됩니다.
+                <div
+                    className="rise relative mt-2 h-[210px]"
+                    style={{ animationDelay: "40ms" }}
+                >
+                    <div
+                        aria-hidden
+                        className="absolute bottom-4 left-1/2 h-8 w-40 -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(25,31,40,0.14),transparent_70%)] blur-[2px]"
+                    />
+                    <GiftScene />
+                </div>
+
+                <h1 className="t-h1 rise mt-1" style={{ animationDelay: "120ms" }}>
+                    크리스마스 상품 추첨
+                </h1>
+                <p
+                    className="t-body rise mt-2 text-body"
+                    style={{ animationDelay: "180ms" }}
+                >
+                    1·2학년 1인 1회. 칭찬 인증서에 선생님 싸인을 받아 사진으로
+                    올려 주세요.
                 </p>
 
-                <RevealDateCard />
+                <div
+                    className="rise mt-6 rounded-[6px] bg-surface px-5 py-4"
+                    style={{ animationDelay: "240ms" }}
+                >
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="t-small text-body">응모 기간</span>
+                        <span className="t-small font-semibold text-fg">
+                            {ENTRY_PERIOD_LABEL}
+                        </span>
+                    </div>
+                    <div className="my-3 h-px bg-line" />
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="t-small text-body">당첨 발표</span>
+                        <span className="t-small font-semibold text-fg">
+                            {REVEAL_DAY_LABEL}
+                        </span>
+                    </div>
+                </div>
+
+                <div
+                    className="rise mt-4"
+                    style={{ animationDelay: "300ms" }}
+                >
+                    {PRIZES.filter((prize) => prize.rank <= 3).map((prize) => (
+                        <div
+                            key={prize.rank}
+                            className="flex items-baseline gap-3 border-b border-line py-2.5 last:border-b-0"
+                        >
+                            <span className="t-small w-8 shrink-0 font-semibold text-weak-fg">
+                                {prize.rank}등
+                            </span>
+                            <span className="t-small text-fg">{prize.name}</span>
+                        </div>
+                    ))}
+                    <p className="t-caption mt-2 text-body">
+                        4등부터 {PRIZES.length}등까지 상품이 더 있어요.
+                    </p>
+                </div>
 
                 {error && Object.hasOwn(LOGIN_ERROR_MESSAGES, error) && (
                     <p role="alert" className={ALERT}>
@@ -61,7 +120,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                     </p>
                 )}
 
-                <div className="mt-auto pt-10 sm:mt-10 sm:pt-0">
+                <div className="mt-auto pt-8 sm:mt-8 sm:pt-0">
                     <LoginButton />
                 </div>
             </Shell>

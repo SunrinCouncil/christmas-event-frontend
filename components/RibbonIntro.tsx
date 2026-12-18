@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import GiftScene from "@/components/GiftScene";
 
-const SEEN_KEY = "christmas-intro-seen";
 const THRESHOLD = 0.65;
 const KNOB = 56;
 
@@ -25,12 +24,6 @@ export default function RibbonIntro() {
             return;
         }
 
-        const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-
-        if (reduced || localStorage.getItem(SEEN_KEY)) return;
-
         const timer = window.setTimeout(() => setIsActive(true), 0);
         return () => window.clearTimeout(timer);
     }, []);
@@ -50,7 +43,6 @@ export default function RibbonIntro() {
 
     const finish = () => {
         setIsReleased(true);
-        localStorage.setItem(SEEN_KEY, "1");
         window.setTimeout(() => setIsLeaving(true), 900);
         window.setTimeout(() => setIsActive(false), 1500);
     };

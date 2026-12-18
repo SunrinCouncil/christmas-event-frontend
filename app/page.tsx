@@ -134,12 +134,18 @@ async function EntryStatus({ email }: { email?: string }) {
         // 테이블이 아직 없으면 supabase/2026-12-19-entry.sql을 실행해야 한다.
         console.error("Failed to load the entry:", entryError.message);
 
+        const missingTable = entryError.code === "PGRST205";
+
         return (
             <Shell>
                 <h1 className="t-h3 mt-4">응모 정보를 불러오지 못했습니다.</h1>
                 <p role="alert" className={ALERT}>
-                    잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려
-                    주세요.
+                    {missingTable
+                        ? "응모 테이블이 아직 없습니다. 관리자가 supabase/2026-12-19-entry.sql을 Supabase에서 실행해야 합니다."
+                        : "잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려 주세요."}
+                </p>
+                <p className="t-caption mt-2 break-words text-body">
+                    오류: {entryError.code ?? "알 수 없음"} · {entryError.message}
                 </p>
                 <SignOutButton />
             </Shell>

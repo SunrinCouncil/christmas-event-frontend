@@ -97,3 +97,6 @@ grant execute on function public.get_my_entry() to authenticated;
 
 -- 검수는 관리자가 service key 또는 대시보드에서 한다.
 -- select e.email, e.teacher_name, e.photo_path, e.created_at from public.entries e order by e.teacher_name;
+
+-- 테이블을 만든 직후 PostgREST 스키마 캐시를 새로 고친다.
+notify pgrst, 'reload schema';

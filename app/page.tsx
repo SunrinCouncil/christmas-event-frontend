@@ -201,19 +201,33 @@ async function EntryStatus({ email }: { email?: string }) {
         "get_my_christmas_prize",
     );
 
-    if (resultError || !prizeName) {
-        console.error(
-            "Failed to load the assigned prize:",
-            resultError?.message ?? "No prize was assigned to the current user",
-        );
+    if (resultError) {
+        console.error("Failed to load the assigned prize:", resultError.message);
 
         return (
             <Shell>
                 <h1 className="t-h3 mt-4">상품 결과를 불러오지 못했습니다.</h1>
                 <p role="alert" className={ALERT}>
-                    {resultError
-                        ? "결과를 조회할 수 없습니다. 관리자에게 권한 설정을 확인해 달라고 요청해 주세요."
-                        : "아쉽지만 이번에는 당첨되지 않았습니다. 다음 이벤트에서 만나요."}
+                    결과를 조회할 수 없습니다. 관리자에게 권한 설정을 확인해
+                    달라고 요청해 주세요.
+                </p>
+                <p className="t-caption mt-2 break-words text-body">
+                    오류: {resultError.code ?? "알 수 없음"} · {resultError.message}
+                </p>
+                <SignOutButton />
+            </Shell>
+        );
+    }
+
+    if (!prizeName) {
+        return (
+            <Shell gift>
+                <h1 className="t-h3 mt-4">아직 결과가 없습니다.</h1>
+                <p className="t-small mt-2 break-words text-body">{email}</p>
+                <p className="t-small mt-4 text-body">
+                    추첨이 아직 끝나지 않았거나 이번에는 당첨되지 않았습니다.
+                    발표일이 지났는데도 이 화면이 보이면 학생회에 문의해
+                    주세요.
                 </p>
                 <SignOutButton />
             </Shell>

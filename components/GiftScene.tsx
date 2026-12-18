@@ -131,6 +131,15 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             body.position.y = -BODY_H / 2;
             gift.add(body);
 
+            // 뚜껑을 열면 드러나는 안쪽 (빈 상자)
+            const inside = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.5, 1.5),
+                new THREE.MeshBasicMaterial({ color: 0x4a0a12 }),
+            );
+            inside.rotation.x = -Math.PI / 2;
+            inside.position.y = 0.006;
+            gift.add(inside);
+
             const lidGroup = new THREE.Group();
 
             const rimSlab = new THREE.Mesh(
@@ -310,11 +319,13 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
                 goldMat.opacity += ((opened ? 0 : 1) - goldMat.opacity) * 0.1;
 
                 const lidTarget = opened
-                    ? 1.15
+                    ? -0.06
                     : Math.max(0, Math.sin(elapsed * 0.55)) * 0.035;
                 lidGroup.position.y += (lidTarget - lidGroup.position.y) * 0.09;
+                const lidZ = opened ? -0.9 : 0;
+                lidGroup.position.z += (lidZ - lidGroup.position.z) * 0.09;
                 lidGroup.rotation.x +=
-                    ((opened ? -0.85 : 0) - lidGroup.rotation.x) * 0.09;
+                    ((opened ? -1.15 : 0) - lidGroup.rotation.x) * 0.09;
 
                 const drops = snowGeometry.attributes
                     .position as THREE.BufferAttribute;
@@ -332,8 +343,9 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
                 gift.rotation.y = 0.5;
                 if (openRef.current) {
                     ribbonGroup.visible = false;
-                    lidGroup.position.y = 1.15;
-                    lidGroup.rotation.x = -0.85;
+                    lidGroup.position.y = -0.06;
+                    lidGroup.position.z = -0.9;
+                    lidGroup.rotation.x = -1.15;
                 }
                 renderer.render(scene, camera);
             } else {

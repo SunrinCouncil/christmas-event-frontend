@@ -222,13 +222,19 @@ async function EntryStatus({ email }: { email?: string }) {
     if (!prizeName) {
         return (
             <Shell gift>
-                <h1 className="t-h3 mt-4">아직 결과가 없습니다.</h1>
+                <h1 className="t-h1 mt-4">아쉽네요!</h1>
                 <p className="t-small mt-2 break-words text-body">{email}</p>
-                <p className="t-small mt-4 text-body">
-                    추첨이 아직 끝나지 않았거나 이번에는 당첨되지 않았습니다.
-                    발표일이 지났는데도 이 화면이 보이면 학생회에 문의해
-                    주세요.
-                </p>
+
+                <div className="mt-6 rounded-[6px] bg-surface px-5 py-5">
+                    <p className="t-body font-semibold text-fg">
+                        이번에는 당첨되지 않았습니다.
+                    </p>
+                    <p className="t-small mt-1 text-body">
+                        다음 크리스마스 이벤트에서 다시 만나요. 착오가 있는 것
+                        같으면 학생회에 문의해 주세요.
+                    </p>
+                </div>
+
                 <SignOutButton />
             </Shell>
         );

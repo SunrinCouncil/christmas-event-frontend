@@ -95,6 +95,10 @@ revoke all on function public.get_my_entry() from public;
 grant execute on function public.submit_entry(text, text) to authenticated;
 grant execute on function public.get_my_entry() to authenticated;
 
+-- 테이블 직접 접근 권한. 앱은 RPC만 쓰지만, 대시보드/디버깅에서 막히지 않게 둔다.
+grant usage on schema public to authenticated;
+grant select on public.entries to authenticated;
+
 -- 검수는 관리자가 service key 또는 대시보드에서 한다.
 -- select e.email, e.teacher_name, e.photo_path, e.created_at from public.entries e order by e.teacher_name;
 

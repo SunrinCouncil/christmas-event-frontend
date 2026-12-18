@@ -125,10 +125,11 @@ async function HomeContent({ searchParams }: HomeProps) {
 
 async function EntryStatus({ email }: { email?: string }) {
     const supabase = await createClient();
-    const { data: entry, error: entryError } = await supabase
-        .from("entries")
-        .select("teacher_name")
-        .maybeSingle();
+    // 테이블 직접 조회는 GRANT 설정에 따라 42501이 날 수 있어, security definer RPC로 읽는다.
+    const { data: entryRows, error: entryError } = await supabase.rpc(
+        "get_my_entry",
+    );
+    const entry = entryRows?.[0] ?? null;
 
     if (entryError) {
         // 테이블이 아직 없으면 supabase/2026-12-19-entry.sql을 실행해야 한다.

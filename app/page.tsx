@@ -2,10 +2,12 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
-import LoginButton from "@/components/LoginButton";
+import EntryForm from "@/components/EntryForm";
 import GiftScene from "@/components/GiftScene";
+import LoginButton from "@/components/LoginButton";
 import ReceiptUpload from "@/components/ReceiptUpload";
 import {
+    ENTRY_CLOSE,
     LOGIN_ERROR_MESSAGES,
     PRIZES,
     REVEAL_DATE,
@@ -13,15 +15,6 @@ import {
 } from "@/utils/event";
 import { hasDatePassed } from "@/utils/has-date-passed";
 import { createClient } from "@/utils/supabase/server";
-
-const REVEAL_DATE_LABEL = new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-}).format(REVEAL_DATE);
 
 const ENTRY_PERIOD_LABEL = "12월 21일 ~ 12월 24일";
 const REVEAL_DAY_LABEL = "12월 28일";
@@ -54,17 +47,16 @@ async function HomeContent({ searchParams }: HomeProps) {
         return (
             <Shell>
                 <div
-                    className="rise relative mt-2 h-[210px]"
+                    className="rise mt-2 h-[210px]"
                     style={{ animationDelay: "40ms" }}
                 >
-                    <div
-                        aria-hidden
-                        className="absolute bottom-4 left-1/2 h-8 w-40 -translate-x-1/2 rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(25,31,40,0.14),transparent_70%)] blur-[2px]"
-                    />
                     <GiftScene />
                 </div>
 
-                <h1 className="t-h1 rise mt-1" style={{ animationDelay: "120ms" }}>
+                <h1
+                    className="t-h1 rise mt-1"
+                    style={{ animationDelay: "120ms" }}
+                >
                     크리스마스 상품 추첨
                 </h1>
                 <p
@@ -94,10 +86,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                     </div>
                 </div>
 
-                <div
-                    className="rise mt-4"
-                    style={{ animationDelay: "300ms" }}
-                >
+                <div className="rise mt-4" style={{ animationDelay: "300ms" }}>
                     {PRIZES.filter((prize) => prize.rank <= 3).map((prize) => (
                         <div
                             key={prize.rank}
@@ -129,26 +118,53 @@ async function HomeContent({ searchParams }: HomeProps) {
 
     return (
         <Suspense fallback={<Shell>불러오는 중…</Shell>}>
-            <DrawStatus email={user.email} />
+            <EntryStatus email={user.email} />
         </Suspense>
     );
 }
 
-// 로그인한 사용자를 응모시키고(이미 응모했으면 DB 함수가 그대로 둔다) 진행 상태를 보여준다.
-async function DrawStatus({ email }: { email?: string }) {
+async function EntryStatus({ email }: { email?: string }) {
     const supabase = await createClient();
-    const { error: drawError } = await supabase.rpc("draw_christmas_prize");
+    const { data: entry, error: entryError } = await supabase
+        .from("entries")
+        .select("teacher_name")
+        .maybeSingle();
 
-    if (drawError) {
-        console.error("Failed to ensure a prize assignment:", drawError.message);
+    if (entryError) {
+        // 테이블이 아직 없으면 supabase/2026-12-19-entry.sql을 실행해야 한다.
+        console.error("Failed to load the entry:", entryError.message);
 
         return (
             <Shell>
-                <h1 className="t-h3 mt-4">상품 배정을 완료하지 못했습니다.</h1>
+                <h1 className="t-h3 mt-4">응모 정보를 불러오지 못했습니다.</h1>
                 <p role="alert" className={ALERT}>
-                    재고가 부족하거나 추첨 처리 중 문제가 발생했습니다. 잠시 후
-                    다시 시도해 주세요.
+                    잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려
+                    주세요.
                 </p>
+                <SignOutButton />
+            </Shell>
+        );
+    }
+
+    if (!entry) {
+        if (await hasDatePassed(ENTRY_CLOSE)) {
+            return (
+                <Shell>
+                    <h1 className="t-h3 mt-4">응모 기간이 끝났습니다.</h1>
+                    <p className="t-small mt-2 text-body">
+                        응모는 {ENTRY_PERIOD_LABEL}에 마감됐습니다. 당첨 발표는{" "}
+                        {REVEAL_DAY_LABEL}입니다.
+                    </p>
+                    <SignOutButton />
+                </Shell>
+            );
+        }
+
+        return (
+            <Shell>
+                <h1 className="t-h3 mt-4">칭찬 인증서로 응모하기</h1>
+                <p className="t-small mt-2 break-words text-body">{email}</p>
+                <EntryForm />
                 <SignOutButton />
             </Shell>
         );
@@ -157,13 +173,13 @@ async function DrawStatus({ email }: { email?: string }) {
     if (!(await hasDatePassed(REVEAL_DATE))) {
         return (
             <Shell>
-                <h1 className="t-h3 mt-4">자동 응모가 완료되었습니다.</h1>
-                <p className="t-small mt-2 break-words text-body">{email}</p>
-
-                <RevealDateCard />
-
+                <h1 className="t-h3 mt-4">응모가 완료되었습니다.</h1>
+                <p className="t-small mt-2 break-words text-body">
+                    {email} · {entry.teacher_name} 선생님
+                </p>
                 <p className="t-small mt-4 text-body">
-                    {REVEAL_DATE_LABEL} 이후 다시 접속해 확인하세요.
+                    당첨 발표는 {REVEAL_DAY_LABEL}입니다. 그날 다시 접속해
+                    확인해 주세요.
                 </p>
                 <SignOutButton />
             </Shell>
@@ -186,7 +202,7 @@ async function DrawStatus({ email }: { email?: string }) {
                 <p role="alert" className={ALERT}>
                     {resultError
                         ? "결과를 조회할 수 없습니다. 관리자에게 권한 설정을 확인해 달라고 요청해 주세요."
-                        : "배정된 상품을 찾을 수 없습니다. 관리자에게 문의해 주세요."}
+                        : "아쉽지만 이번에는 당첨되지 않았습니다. 다음 이벤트에서 만나요."}
                 </p>
                 <SignOutButton />
             </Shell>
@@ -217,17 +233,6 @@ function Shell({ children }: { children: ReactNode }) {
             <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
             {children}
         </main>
-    );
-}
-
-function RevealDateCard() {
-    return (
-        <div className="mt-6 rounded-[6px] bg-surface px-5 py-4">
-            <p className="t-caption text-body">결과 공개</p>
-            <p className="mt-1 text-[1.0625rem] leading-[1.5] font-semibold text-fg">
-                {REVEAL_DATE_LABEL}
-            </p>
-        </div>
     );
 }
 

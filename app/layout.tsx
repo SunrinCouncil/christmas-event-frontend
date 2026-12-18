@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import RibbonIntro from "@/components/RibbonIntro";
 import { sans } from "./fonts";
 import "./globals.css";
 
@@ -13,7 +14,10 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
     return (
         <html lang="ko" className={sans.variable}>
-            <body>{children}</body>
+            <body>
+                <RibbonIntro />
+                {children}
+            </body>
         </html>
     );
 }

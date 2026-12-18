@@ -1,0 +1,151 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import GiftScene from "@/components/GiftScene";
+
+const SEEN_KEY = "christmas-intro-seen";
+const THRESHOLD = 0.65;
+const KNOB = 56;
+
+// 첫 접속 때 한 번: 리본을 옆으로 밀어 풀면 사이트로 들어간다.
+export default function RibbonIntro() {
+    const [isActive, setIsActive] = useState(false);
+    const [pull, setPull] = useState(0);
+    const [isReleased, setIsReleased] = useState(false);
+    const [isLeaving, setIsLeaving] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
+    const [travel, setTravel] = useState(1);
+
+    const trackRef = useRef<HTMLDivElement>(null);
+    const dragRef = useRef<{ startX: number; startPull: number } | null>(null);
+
+    useEffect(() => {
+        // ?intro=off 는 QA·스크린샷용으로 인트로를 건너뛴다.
+        if (new URLSearchParams(window.location.search).get("intro") === "off") {
+            return;
+        }
+
+        const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (reduced || localStorage.getItem(SEEN_KEY)) return;
+
+        const timer = window.setTimeout(() => setIsActive(true), 0);
+        return () => window.clearTimeout(timer);
+    }, []);
+
+    useEffect(() => {
+        const track = trackRef.current;
+        if (!track) return;
+
+        const measure = () =>
+            setTravel(Math.max(track.clientWidth - KNOB - 8, 1));
+        measure();
+
+        const observer = new ResizeObserver(measure);
+        observer.observe(track);
+        return () => observer.disconnect();
+    }, [isActive]);
+
+    const finish = () => {
+        setIsReleased(true);
+        localStorage.setItem(SEEN_KEY, "1");
+        window.setTimeout(() => setIsLeaving(true), 900);
+        window.setTimeout(() => setIsActive(false), 1500);
+    };
+
+    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (isReleased) return;
+        // 합성 이벤트나 일부 브라우저에서는 pointer capture가 실패할 수 있다.
+        try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+            /* 캡처 없이도 드래그는 동작한다 */
+        }
+        dragRef.current = { startX: event.clientX, startPull: pull };
+        setIsDragging(true);
+    };
+
+    const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (!dragRef.current || isReleased) return;
+        const delta = (event.clientX - dragRef.current.startX) / travel;
+        setPull(Math.min(Math.max(dragRef.current.startPull + delta, 0), 1));
+    };
+
+    const handlePointerUp = () => {
+        if (isReleased) return;
+        dragRef.current = null;
+        setIsDragging(false);
+        if (pull >= THRESHOLD) finish();
+        else setPull(0);
+    };
+
+    if (!isActive) return null;
+
+    return (
+        <div
+            className={`fixed inset-0 z-50 flex flex-col bg-canvas transition-opacity duration-500 ${
+                isLeaving ? "pointer-events-none opacity-0" : "opacity-100"
+            }`}
+        >
+            <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col px-6 pt-10 pb-8">
+                <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
+
+                <div className="relative flex-1">
+                    <GiftScene ribbon={pull} open={isReleased} />
+                </div>
+
+                <h1 className="t-h3 text-center">선물 상자의 리본을 풀어 주세요</h1>
+                <p className="t-small mt-2 text-center text-body">
+                    {isReleased
+                        ? "들어갑니다…"
+                        : "손잡이를 오른쪽으로 밀면 시작합니다"}
+                </p>
+
+                <div
+                    ref={trackRef}
+                    onPointerDown={handlePointerDown}
+                    onPointerMove={handlePointerMove}
+                    onPointerUp={handlePointerUp}
+                    onPointerCancel={handlePointerUp}
+                    className="relative mt-6 h-14 touch-none rounded-full bg-surface select-none"
+                >
+                    <span className="t-small absolute inset-0 flex items-center justify-center font-semibold text-body">
+                        밀어서 열기
+                    </span>
+                    <div
+                        className="absolute top-1 left-1 flex h-12 w-12 items-center justify-center rounded-full bg-action text-white shadow-[0_2px_6px_rgba(25,31,40,0.18)]"
+                        style={{
+                            transform: `translateX(${pull * travel}px)`,
+                            transition: isDragging
+                                ? "none"
+                                : "transform 260ms cubic-bezier(0.22,1,0.36,1)",
+                        }}
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden
+                        >
+                            <path d="M5 12h12m0 0-4-4m4 4-4 4" />
+                        </svg>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={finish}
+                    className="tds-focus t-small mx-auto mt-3 inline-flex min-h-11 items-center rounded-[6px] px-4 text-body underline underline-offset-4"
+                >
+                    건너뛰기
+                </button>
+            </div>
+        </div>
+    );
+}

@@ -71,7 +71,11 @@ export default function EntryForm() {
                 p_photo_path: path,
             });
 
-            if (rpcError) throw rpcError;
+            if (rpcError) {
+                // 저장에 실패하면 스토리지에 남은 사진도 지운다.
+                await supabase.storage.from("certificates").remove([path]);
+                throw rpcError;
+            }
 
             // 응모가 끝났으니, 완료 화면에서 선물 상자 열기 인트로를 한 번 재생한다.
             sessionStorage.setItem("christmas-intro-pending", "1");

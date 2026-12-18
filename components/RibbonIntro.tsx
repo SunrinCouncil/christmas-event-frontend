@@ -110,6 +110,31 @@ export default function RibbonIntro() {
         else setPull(0);
     };
 
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (isReleased) return;
+        if (
+            event.key !== "ArrowRight" &&
+            event.key !== "ArrowLeft" &&
+            event.key !== "End"
+        ) {
+            return;
+        }
+        event.preventDefault();
+
+        if (event.key === "ArrowLeft") {
+            setPull((current) => Math.max(0, current - 0.2));
+            return;
+        }
+
+        const next = event.key === "End" ? 1 : Math.min(1, pull + 0.25);
+        if (next >= THRESHOLD) {
+            setPull(1);
+            finish();
+        } else {
+            setPull(next);
+        }
+    };
+
     if (!isActive) return null;
 
     // 페이지(.page-shell)가 인트로 동안 숨겨지므로, 오버레이는 body로 빼서 같이 숨지 않게 한다.
@@ -141,11 +166,18 @@ export default function RibbonIntro() {
 
                 <div
                     ref={trackRef}
+                    role="slider"
+                    tabIndex={0}
+                    aria-label="선물 상자 리본 풀기"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(pull * 100)}
                     onPointerDown={handlePointerDown}
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerUp}
-                    className="relative mt-6 h-14 touch-none rounded-full bg-surface select-none"
+                    onKeyDown={handleKeyDown}
+                    className="tds-focus relative mt-6 h-14 touch-none rounded-full bg-surface select-none"
                 >
                     <span className="t-small absolute inset-0 flex items-center justify-center font-semibold text-body">
                         밀어서 열기

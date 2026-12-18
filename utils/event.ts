@@ -4,7 +4,6 @@
 export const SCHOOL_DOMAIN = "sunrint.hs.kr";
 
 // 응모 12/21~12/24, 발표 12/28 (2026년, 한국 시간)
-export const ENTRY_OPEN = new Date("2026-12-21T00:00:00+09:00");
 export const ENTRY_CLOSE = new Date("2026-12-24T23:59:59+09:00");
 export const REVEAL_DATE = new Date("2026-12-28T00:00:00+09:00");
 
@@ -53,8 +52,6 @@ export const PRIZES = [
         product: "디폼블럭 8mm LED 크리스마스 트리 만들기 1인세트",
     },
 ] as const;
-
-export const TOTAL_WINNERS = PRIZES.reduce((sum, prize) => sum + prize.count, 0);
 
 export const LOGIN_ERROR_MESSAGES = {
     invalid_domain: "학교 이메일 계정으로만 참여할 수 있습니다.",

@@ -1,8 +1,13 @@
-# 크리스마스 상품 추첨
+# 크리스마스 이벤트
 
-선린인터넷고 크리스마스 이벤트 웹앱입니다. 학교 Google 계정(`@sunrint.hs.kr`)으로 로그인하면 1인 1회 자동 추첨되고, 결과는 공개 시각 이후에 보입니다.
+선린인터넷고 크리스마스 이벤트 웹앱입니다.
 
-Next.js(App Router) + Supabase(Auth, Postgres).
+- 참가: 1·2학년, 1인 1회
+- 응모: 12/21 ~ 12/24 — 로그인 → 칭찬 인증서 사진 + 선생님 성함 + 경고 확인 → 응모
+- 발표: 12/28 — 로그인 후 당첨 결과 확인 (1~7등, 총 28명)
+- 흐름: 응모 폼 → 제출 성공 시 선물 상자 열기 인트로 → 완료 / 발표 후 결과 화면
+
+Next.js(App Router) + Supabase(Auth, Postgres, Storage) + three.js.
 
 ## 실행
 
@@ -18,16 +23,22 @@ npm install
 npm run dev
 ```
 
+`/?intro=off`로 인트로 없이 화면을 볼 수 있습니다(검수·스크린샷용).
+
 ## Supabase 설정
 
-Authentication에서 Google provider를 켜고, Redirect URL에 `<사이트 주소>/auth/callback`을 등록합니다.
+1. Authentication에서 Google provider를 켜고, Redirect URL에 `<사이트 주소>/auth/callback`을 등록합니다.
+2. SQL Editor에서 `supabase/2026-12-19-entry.sql`을 실행합니다. 다음이 만들어집니다.
+   - 비공개 버킷 `certificates` (본인 폴더에만 업로드/조회)
+   - `entries` 테이블 (사용자당 1건: 이메일, 선생님 성함, 사진 경로, 시각)
+   - RPC `submit_entry(선생님 성함, 사진 경로)` · `get_my_entry()`
+3. 기존 테이블을 준비합니다.
+   - `prizes`: `id, name, total_count, remaining_count, weight` — 1~7등, 총 28개
+   - `raffle_results`: 당첨자 배정 결과
+   - RPC `get_my_christmas_prize()`: 본인 당첨 상품 이름을 돌려줍니다.
 
-데이터베이스에는 아래 항목이 있어야 합니다(생성 SQL은 이 저장소에 없습니다).
-
-- `prizes`, `raffle_results` 테이블
-- `draw_christmas_prize()`: 재고가 있는 상품을 1인당 하나 배정합니다.
-- `get_my_christmas_prize()`: 본인 상품 이름만 돌려줍니다.
+추첨은 자동이 아닙니다. 12/24 마감 후 인증서를 검수하고, 당첨자를 정해 `raffle_results`에 넣으면 12/28부터 결과 화면에 나옵니다.
 
 ## 이벤트 설정
 
-학교 도메인과 결과 공개 시각은 `utils/event.ts`에서 바꿉니다. 도메인은 `draw_christmas_prize()`의 검사도 함께 바꿔야 합니다.
+학교 도메인, 응모 마감, 공개 시각, 상품 목록은 `utils/event.ts`에 있습니다. 상품 이름은 DB `prizes` 테이블이 기준이고, `utils/event.ts`의 `PRIZES`는 랜딩 화면 표시용입니다.

@@ -55,6 +55,7 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
             cancelAnimationFrame(frame);
             observer?.disconnect();
             pmrem?.dispose();
+            scene?.environment?.dispose();
             scene?.traverse((object) => {
                 const mesh = object as THREE.Mesh;
                 mesh.geometry?.dispose();
@@ -76,10 +77,9 @@ export default function GiftScene({ ribbon = 0, open = false }: Props) {
 
             try {
                 pmrem = new THREE.PMREMGenerator(renderer);
-                scene.environment = pmrem.fromScene(
-                    new RoomEnvironment(),
-                    0.04,
-                ).texture;
+                const room = new RoomEnvironment();
+                scene.environment = pmrem.fromScene(room, 0.04).texture;
+                room.dispose();
             } catch (envError) {
                 console.error("환경 반사를 만들지 못했습니다:", envError);
             }

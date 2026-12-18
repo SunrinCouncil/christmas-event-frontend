@@ -153,7 +153,8 @@ async function EntryStatus({ email }: { email?: string }) {
         // 테이블이 아직 없으면 supabase/2026-12-19-entry.sql을 실행해야 한다.
         console.error("Failed to load the entry:", entryError.message);
 
-        const missingTable = entryError.code === "PGRST205";
+        const missingTable =
+            entryError.code === "PGRST205" || entryError.code === "PGRST202";
 
         return (
             <Shell>

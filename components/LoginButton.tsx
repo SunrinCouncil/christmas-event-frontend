@@ -35,12 +35,13 @@ export default function LoginButton() {
                 type="button"
                 onClick={handleLogin}
                 disabled={isLoading}
-                className="mt-8 w-full rounded-full bg-pine-900 px-6 py-3.5 text-[15px] font-semibold text-cream-50 transition-colors hover:bg-pine-800 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 focus-visible:outline-none disabled:opacity-60"
+                className="tds-focus t-body w-full rounded-[16px] bg-action px-5 font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-50"
+                style={{ height: 56 }}
             >
                 {isLoading ? "로그인 페이지로 이동 중…" : "Google 계정으로 로그인"}
             </button>
             {hasFailed && (
-                <p role="alert" className="mt-3 text-sm text-berry-600">
+                <p role="alert" className="t-small mt-3 text-danger">
                     로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.
                 </p>
             )}

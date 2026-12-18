@@ -1,44 +1,81 @@
 @import "tailwindcss";
 
+/* DESIGN.md (Toss) 토큰만 쓴다. 값은 문서의 frontmatter에서 그대로 가져왔다. */
 @theme {
-    --color-pine-950: #061713;
-    --color-pine-900: #0a2a22;
-    --color-pine-800: #103a2f;
-    --color-cream-50: #fbf6ea;
-    --color-cream-100: #f2e9d6;
-    --color-ink-900: #182722;
-    --color-ink-600: #4c5c56;
-    --color-gold-400: #e2b263;
-    --color-gold-500: #c8952f;
-    --color-berry-600: #b3323c;
-    --font-display: "Nanum Myeongjo", "Batang", "AppleMyungjo", serif;
+    --color-canvas: #ffffff;
+    --color-fg: #191f28;
+    --color-body: #4e5968;
+    --color-muted: #8b95a1;
+    --color-surface: #f2f4f6;
+    --color-line: #e5e8eb;
+    --color-primary: #3182f6;
+    --color-primary-hover: #2272eb;
+    /* DESIGN.md known gap: white on #3182f6 is 3.71:1. Filled actions use blue700 (5.42:1). */
+    --color-action: #1b64da;
+    --color-action-hover: #1957c2;
+    --color-weak: #e8f3ff;
+    --color-weak-fg: #1b64da;
+    --color-danger: #e42939;
+    --font-sans: var(--font-noto), "Pretendard Variable", Pretendard, system-ui,
+        sans-serif;
 }
 
-body {
-    min-height: 100dvh;
-    background-color: var(--color-pine-950);
-    /* 눈결: 아주 옅은 점 두 겹 */
-    background-image:
-        radial-gradient(circle at 20% 15%, rgb(251 246 234 / 0.07) 0 2px, transparent 2px),
-        radial-gradient(circle at 75% 65%, rgb(251 246 234 / 0.05) 0 3px, transparent 3px),
-        linear-gradient(180deg, var(--color-pine-900), var(--color-pine-950));
-    background-size: 180px 180px, 260px 260px, 100% 100%;
-    color: var(--color-cream-50);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    @keyframes card-in {
-        from {
-            opacity: 0;
-            transform: translateY(8px);
-        }
-        to {
-            opacity: 1;
-            transform: none;
-        }
+@layer base {
+    body {
+        min-height: 100dvh;
+        background-color: var(--color-canvas);
+        color: var(--color-fg);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
     }
 
-    .card-in {
-        animation: card-in 420ms ease-out both;
+    ::selection {
+        background: #c9e2ff;
+    }
+}
+
+@layer components {
+    /* TDS Type roles from DESIGN.md */
+    .t-h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.35;
+        letter-spacing: -0.02em;
+    }
+
+    .t-h3 {
+        font-size: 1.375rem;
+        font-weight: 600;
+        line-height: 1.36;
+        letter-spacing: -0.01em;
+    }
+
+    .t-body {
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .t-small {
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .t-caption {
+        font-size: 0.8125rem;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    /* TDS keyboard focus contract: 1px #8ac0ff + 3px #b8d9ff */
+    .tds-focus {
+        outline: none;
+    }
+
+    .tds-focus:focus-visible {
+        box-shadow:
+            0 0 0 1px #8ac0ff,
+            0 0 0 3px #b8d9ff;
     }
 }

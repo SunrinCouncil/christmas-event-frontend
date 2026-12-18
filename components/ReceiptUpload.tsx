@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const PICK_BUTTON =
+    "tds-focus t-small flex cursor-pointer items-center justify-center rounded-[14px] px-3 font-semibold transition-[transform,background-color] duration-150 active:scale-[0.96]";
+
 export default function ReceiptUpload() {
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -34,9 +37,9 @@ export default function ReceiptUpload() {
     };
 
     return (
-        <section className="mt-6 rounded-2xl border border-dashed border-ink-900/25 px-4 py-5">
-            <h2 className="text-sm font-bold text-pine-900">수령 인증 사진</h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-600">
+        <section className="mt-6 rounded-[6px] bg-surface px-5 py-5">
+            <h2 className="t-body font-semibold text-fg">수령 인증 사진</h2>
+            <p className="t-small mt-1 text-body">
                 상품을 받을 때 사인한 모습을 찍어 올려 주세요.
             </p>
 
@@ -46,12 +49,15 @@ export default function ReceiptUpload() {
                 <img
                     src={previewUrl}
                     alt="선택한 수령 인증 사진 미리보기"
-                    className="mt-4 max-h-56 w-full rounded-xl object-cover"
+                    className="mt-4 max-h-52 w-full rounded-[6px] object-cover"
                 />
             ) : null}
 
             <div className="mt-4 flex gap-2">
-                <label className="flex-1 cursor-pointer rounded-full bg-pine-900 px-4 py-2.5 text-center text-sm font-semibold text-cream-50 transition-colors hover:bg-pine-800 focus-within:ring-2 focus-within:ring-gold-500 focus-within:ring-offset-2 focus-within:ring-offset-cream-50">
+                <label
+                    className={`${PICK_BUTTON} flex-1 bg-weak text-weak-fg`}
+                    style={{ height: 48 }}
+                >
                     사진 찍기
                     <input
                         type="file"
@@ -61,7 +67,10 @@ export default function ReceiptUpload() {
                         onChange={(event) => handlePick(event.target.files?.[0])}
                     />
                 </label>
-                <label className="flex-1 cursor-pointer rounded-full border border-ink-900/20 px-4 py-2.5 text-center text-sm font-semibold text-pine-900 transition-colors hover:bg-cream-100 focus-within:ring-2 focus-within:ring-gold-500 focus-within:ring-offset-2 focus-within:ring-offset-cream-50">
+                <label
+                    className={`${PICK_BUTTON} flex-1 border border-line bg-canvas text-fg`}
+                    style={{ height: 48 }}
+                >
                     앨범에서 선택
                     <input
                         type="file"
@@ -73,7 +82,7 @@ export default function ReceiptUpload() {
             </div>
 
             {error ? (
-                <p role="alert" className="mt-3 text-xs text-berry-600">
+                <p role="alert" className="t-small mt-3 text-danger">
                     {error}
                 </p>
             ) : null}
@@ -82,7 +91,8 @@ export default function ReceiptUpload() {
                 <button
                     type="button"
                     onClick={() => setIsSubmitted(true)}
-                    className="mt-3 w-full rounded-full border border-gold-400 bg-gold-400/20 px-4 py-2.5 text-sm font-bold text-pine-900 transition-colors hover:bg-gold-400/35 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream-50 focus-visible:outline-none"
+                    className="tds-focus t-small mt-2 w-full rounded-[14px] bg-action font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96]"
+                    style={{ height: 48 }}
                 >
                     인증 사진 올리기
                 </button>
@@ -90,7 +100,7 @@ export default function ReceiptUpload() {
 
             {isSubmitted ? (
                 // shortcut: 저장 미연결. Supabase Storage 업로드를 붙일 때 이 문구와 버튼 동작을 교체한다.
-                <p className="mt-3 rounded-xl bg-cream-100 px-3 py-2.5 text-xs leading-relaxed text-ink-600">
+                <p role="status" className="t-small mt-3 text-body">
                     지금은 사진을 기기에만 띄워 봅니다. 저장 기능은 아직
                     연결되지 않았습니다.
                 </p>

@@ -68,7 +68,7 @@ export default function ReceiptUpload() {
                     />
                 </label>
                 <label
-                    className={`${PICK_BUTTON} flex-1 border border-line bg-canvas text-fg`}
+                    className={`${PICK_BUTTON} flex-1 border border-line bg-snow text-fg`}
                     style={{ height: 48 }}
                 >
                     앨범에서 선택

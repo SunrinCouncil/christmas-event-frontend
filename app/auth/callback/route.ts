@@ -2,9 +2,22 @@ import { NextResponse } from "next/server";
 import { SCHOOL_DOMAIN, type LoginError } from "@/utils/event";
 import { createClient } from "@/utils/supabase/server";
 
+function resolveNextUrl(requestUrl: URL, rawNext: string | null) {
+    // 같은 사이트 경로만 허용한다 (//evil.com, https://evil.com 차단).
+    if (!rawNext || !rawNext.startsWith("/") || rawNext.startsWith("//")) {
+        return new URL("/", requestUrl.origin);
+    }
+
+    const nextUrl = new URL(rawNext, requestUrl.origin);
+    return nextUrl.origin === requestUrl.origin
+        ? nextUrl
+        : new URL("/", requestUrl.origin);
+}
+
 export async function GET(request: Request) {
-    const { searchParams, origin } = new URL(request.url);
-    const home = new URL("/", origin);
+    const requestUrl = new URL(request.url);
+    const { searchParams } = requestUrl;
+    const home = resolveNextUrl(requestUrl, searchParams.get("next"));
 
     const redirectWithError = (error: LoginError) => {
         home.searchParams.set("error", error);

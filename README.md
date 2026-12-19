@@ -32,7 +32,13 @@ npm run dev
    - 비공개 버킷 `certificates` (본인 폴더에만 업로드/조회)
    - `entries` 테이블 (사용자당 1건: 이메일, 선생님 성함, 사진 경로, 시각)
    - RPC `submit_entry(선생님 성함, 사진 경로)` · `get_my_entry()`
-3. 기존 테이블을 준비합니다.
+3. 관리자 패널을 쓰려면 `supabase/2026-12-20-admin.sql`을 실행하고 허용할 이메일을 넣습니다.
+   ```sql
+   insert into public.admins (email) values ('25s100@sunrint.hs.kr');
+   ```
+   이후 `/admin`에서 로그인하면 응모 현황·선생님별 묶음·인증서 사진 열람·상품 재고를 볼 수 있습니다.
+
+4. 기존 테이블을 준비합니다.
    - `prizes`: `id, name, total_count, remaining_count, weight` — 1~7등, 공지 기준 총 25개 (1·2·3·3·4·5·7)
    - `raffle_results`: 당첨자 배정 결과
    - RPC `get_my_christmas_prize()`: 본인 당첨 상품 이름을 돌려줍니다.

@@ -4,7 +4,11 @@ import { useState } from "react";
 import { SCHOOL_DOMAIN } from "@/utils/event";
 import { createClient } from "@/utils/supabase/client";
 
-export default function LoginButton() {
+export default function LoginButton({
+    nextPath = "/",
+}: {
+    nextPath?: string;
+}) {
     const [hasFailed, setHasFailed] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -13,11 +17,14 @@ export default function LoginButton() {
         setIsLoading(true);
 
         try {
+            const callbackUrl = new URL("/auth/callback", window.location.origin);
+            callbackUrl.searchParams.set("next", nextPath);
+
             const { error } = await createClient().auth.signInWithOAuth({
                 provider: "google",
                 options: {
                     queryParams: { hd: SCHOOL_DOMAIN, prompt: "select_account" },
-                    redirectTo: `${window.location.origin}/auth/callback`,
+                    redirectTo: callbackUrl.toString(),
                 },
             });
 

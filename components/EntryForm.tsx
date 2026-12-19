@@ -2,12 +2,12 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { submitEntry } from "@/app/actions/entry";
 
 const WARNING =
     "인증 사진이 잘못된 경우 당첨돼도 상품이 지급되지 않을 수 있습니다.";
 
-// 인증서 사진 + 선생님 성함을 받아 Storage에 올리고 entries에 등록한다.
+// 인증서 사진 + 선생님 성함을 서버 액션으로 보내 이미지 API 업로드 + 응모 등록을 처리한다.
 export default function EntryForm() {
     const router = useRouter();
     const fileRef = useRef<HTMLInputElement>(null);
@@ -46,35 +46,16 @@ export default function EntryForm() {
         setIsSubmitting(true);
 
         try {
-            const supabase = createClient();
-            const {
-                data: { user },
-            } = await supabase.auth.getUser();
+            const formData = new FormData();
+            formData.set("photo", file);
+            formData.set("teacherName", teacherName.trim());
 
-            if (!user) {
-                setError("로그인이 만료됐습니다. 다시 로그인해 주세요.");
+            const result = await submitEntry(formData);
+
+            if (result.error) {
+                setError(result.error);
                 setIsSubmitting(false);
                 return;
-            }
-
-            const extension = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-            const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
-
-            const { error: uploadError } = await supabase.storage
-                .from("certificates")
-                .upload(path, file, { contentType: file.type });
-
-            if (uploadError) throw uploadError;
-
-            const { error: rpcError } = await supabase.rpc("submit_entry", {
-                p_teacher_name: teacherName.trim(),
-                p_photo_path: path,
-            });
-
-            if (rpcError) {
-                // 저장에 실패하면 스토리지에 남은 사진도 지운다.
-                await supabase.storage.from("certificates").remove([path]);
-                throw rpcError;
             }
 
             // 응모가 끝났으니, 완료 화면에서 트리 불 켜기 인트로를 한 번 재생한다.

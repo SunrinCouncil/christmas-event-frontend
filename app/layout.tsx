@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { hand, sans } from "./fonts";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ export default function RootLayout({
         <html lang="ko" className={`${sans.variable} ${hand.variable}`}>
             <body>
                 <div className="page-shell">{children}</div>
+                <Analytics />
             </body>
         </html>
     );

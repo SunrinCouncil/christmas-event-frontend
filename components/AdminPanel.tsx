@@ -87,20 +87,9 @@ export default function AdminPanel({
             hourCycle: "h23",
         }).format(new Date(iso));
 
-    const openPhoto = async (path: string) => {
+    const openPhoto = (path: string) => {
         setPhotoError(null);
-        const { data, error } = await createClient()
-            .storage.from("certificates")
-            .createSignedUrl(path, 300);
-
-        if (error || !data) {
-            console.error("사진 서명 URL 실패:", error);
-            setPhotoError(
-                "사진을 불러오지 못했습니다. supabase/2026-12-20-admin.sql을 실행했는지 확인해 주세요.",
-            );
-            return;
-        }
-        setPhotoUrl(data.signedUrl);
+        setPhotoUrl(`/api/admin/images/${encodeURIComponent(path)}`);
     };
 
     const review = async (userId: string, isValid: boolean | null) => {
@@ -344,12 +333,16 @@ export default function AdminPanel({
                         className="max-h-full max-w-full overflow-hidden rounded-[10px] bg-surface p-3"
                         onClick={(event) => event.stopPropagation()}
                     >
-                        {/* 서명 URL은 5분 만료. 매번 새로 발급하므로 next/image를 쓰지 않는다. */}
+                        {/* 관리자 확인 후 서버 프록시가 이미지를 내려준다. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                             src={photoUrl}
                             alt="칭찬 인증서 사진"
                             className="max-h-[70dvh] max-w-full object-contain"
+                            onError={() => {
+                                setPhotoUrl(null);
+                                setPhotoError("사진을 불러오지 못했습니다.");
+                            }}
                         />
                         <div className="mt-2 flex justify-end">
                             <button

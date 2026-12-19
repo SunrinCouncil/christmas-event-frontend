@@ -31,7 +31,7 @@ app/
   page.tsx          서버 컴포넌트. 로그인/응모/대기/결과 상태 분기 (모든 화면이 이 한 라우트)
   auth/callback/route.ts   OAuth 콜백 (코드 교환 + 도메인 검사)
 components/
-  EntryForm.tsx     'use client'. 인증서 사진 + 선생님 성함 + 경고 동의 → Storage 업로드 → RPC
+  EntryForm.tsx     'use client'. 인증서 사진 + 선생님 성함 + 경고 동의 → 서버 액션 submitEntry 호출
   ReceiptUpload.tsx 'use client'. 당첨 화면의 수령 인증 사진 미리보기(저장 안 함)
   LoginButton.tsx   'use client'. Google OAuth 시작
   TreeScene.tsx     'use client'. three.js 눈 쌓인 트리 (charge/lit props)
@@ -113,12 +113,13 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 ### EntryForm
 - 입력: 사진(`accept="image/*" capture="environment"`), 선생님 성함, 경고 동의 체크박스.
 - 검증: 사진 존재·이미지 타입·8MB 이하, 성함 2자 이상, 동의.
-- 처리: 브라우저 Supabase 클라이언트로
-  1. `auth.getUser()`로 사용자 확인
-  2. `storage.from("certificates").upload("<user_id>/<uuid>.<ext>", file)`
-  3. `rpc("submit_entry", { p_teacher_name, p_photo_path })`
-  4. RPC 실패 시 업로드한 파일 `storage.remove([path])`
-  5. 성공 시 `sessionStorage["christmas-intro-pending"]="1"` 후 `router.refresh()`
+- 처리: 서버 액션 `app/actions/entry.ts`의 `submitEntry(formData)`
+  1. 서버 클라이언트로 `auth.getUser()` 확인
+  2. 이미지 저장 API `POST https://api.minjun.xyz/images` (`X-API-Key: API_KEY`, multipart `file` + `metadata` JSON) → 이미지 `id` 수령
+  3. `rpc("submit_entry", { p_teacher_name, p_photo_path: <이미지 id> })`
+  4. RPC 실패 시 `DELETE /images/<id>`로 방금 올린 사진 정리
+  5. 성공 시 클라이언트가 `sessionStorage["christmas-intro-pending"]="1"`, `intro-active` 클래스, `router.refresh()`
+- 사진은 Supabase Storage가 아니라 이미지 API에 저장되고, `entries.photo_path`에는 이미지 id가 들어간다.
 - 버튼: 제출 중 스피너, 실패 시 한국어 오류.
 
 ### ReceiptUpload (당첨 화면)
@@ -155,10 +156,11 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 
 | 객체 | 내용 |
 |---|---|
-| 버킷 `certificates` | 비공개. `insert`/`select` 정책 모두 `(storage.foldername(name))[1] = auth.uid()` → 본인 폴더만 |
-| 테이블 `entries` | `id`, `user_id`(unique), `email`, `teacher_name`, `photo_path`, `created_at`. RLS 켜짐, `select` 정책만 본인 |
-| `submit_entry(p_teacher_name, p_photo_path)` | security definer. 인증/도메인/성함 길이(2자 이상)/경로가 본인 폴더인지 검증 후 `insert ... on conflict do nothing` |
+| 버킷 `certificates` | (예전) Supabase Storage용. 지금 인증서 사진은 이미지 API에 저장되어 쓰이지 않는다 |
+| 테이블 `entries` | `id`, `user_id`(unique), `email`, `teacher_name`, `photo_path`(이미지 API id), `created_at`, `is_valid`(검수), `reviewed_at`. RLS 켜짐, `select` 정책만 본인 |
+| `submit_entry(p_teacher_name, p_photo_path)` | security definer. 인증/도메인/성함 길이(2자 이상)/이미지 id 형식 검증 후 `insert ... on conflict do nothing` (`2026-12-21-image-api.sql`) |
 | `get_my_entry()` | security definer. 본인 응모 1건 반환 |
+| `is_admin()`, `admin_list_entries()`, `admin_list_prizes()`, `admin_set_entry_valid()` | 관리자 패널용. `admins` 테이블에 있는 이메일만 허용 (`2026-12-20-admin.sql`, `2026-12-21-review.sql`) |
 
 앱은 `entries`를 직접 조회하지 않고 `get_my_entry()` RPC만 쓴다(테이블 GRANT 문제 회피). SQL에는 `grant select on public.entries to authenticated`도 함께 넣어 둠.
 
@@ -184,7 +186,7 @@ order by e.teacher_name;
 -- 같은 선생님 성함끼리 묶어 보기
 select teacher_name, count(*) from public.entries group by teacher_name order by 2 desc;
 
--- 사진은 Storage > certificates > <user_id>/ 에서 확인 (비공개라 대시보드에서만)
+-- 사진은 관리자 패널의 "사진 보기" 또는 이미지 API `GET /images/<photo_path>` (X-API-Key)로 확인
 ```
 
 ## 9. 외부 서비스 연계 요약
@@ -193,9 +195,10 @@ select teacher_name, count(*) from public.entries group by teacher_name order by
 |---|---|---|
 | Google Cloud OAuth | 학교 계정 로그인 | Authorized redirect URI = `https://<project-ref>.supabase.co/auth/v1/callback` |
 | Supabase Auth | 세션, OAuth 중개 | Providers > Google, URL Configuration (Site URL / Redirect URLs에 배포 도메인 + `/auth/callback`) |
-| Supabase Postgres (PostgREST) | `entries`, `prizes`, `raffle_results`, RPC 4개 | SQL Editor |
-| Supabase Storage | 인증서 사진 (`certificates`), 비공개 | SQL과 같은 스크립트 |
-| Vercel | 호스팅/빌드 | env `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Production에 필요, 변경 시 Redeploy) |
+| Supabase Postgres (PostgREST) | `entries`, `prizes`, `raffle_results`, RPC | SQL Editor |
+| 이미지 저장 API (`api.minjun.xyz`) | 인증서 사진 업로드/조회/삭제 (`X-API-Key`) | env `API_KEY` (서버 전용). 관리자 사진은 `/api/admin/images/[id]` 프록시가 `is_admin()` 확인 후 대신 조회 |
+| Vercel Analytics | 방문자/페이지뷰 (`<Analytics />` in layout) | Vercel 프로젝트 Analytics 탭 |
+| Vercel | 호스팅/빌드 | env `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `API_KEY` (Production에 필요, 변경 시 Redeploy) |
 | Google Fonts | Noto Sans KR 빌드 시 다운로드 | `next/font/google` (런타임 요청 없음) |
 
 ## 10. 환경 변수
@@ -203,9 +206,10 @@ select teacher_name, count(*) from public.entries group by teacher_name order by
 ```
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+API_KEY            # 이미지 저장 API 키. 서버(서버 액션·관리자 프록시)에서만 쓰고 브라우저에 노출하지 않는다
 ```
 
-둘 다 브라우저에 노출되는 공개 키(anon/publishable). service key는 코드에 없다.
+Supabase 두 개는 브라우저에 노출되는 공개 키(anon/publishable). service key는 코드에 없다.
 
 ## 11. 이벤트 상수 (`utils/event.ts`)
 

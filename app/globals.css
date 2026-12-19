@@ -203,6 +203,17 @@
         }
     }
 
+    /* 밤하늘 배경: 인트로 오버레이도 같은 배경을 써서 전환이 끊기지 않게 한다 */
+    .night-sky {
+        background-color: var(--color-night-950);
+        background-image:
+            radial-gradient(circle at 18% 12%, rgb(255 255 255 / 0.55) 0 1px, transparent 2px),
+            radial-gradient(circle at 72% 26%, rgb(255 255 255 / 0.35) 0 1.5px, transparent 2.5px),
+            radial-gradient(circle at 40% 64%, rgb(255 255 255 / 0.28) 0 1px, transparent 2px),
+            linear-gradient(180deg, #0a1130 0%, #131e4c 55%, #1d2c63 100%);
+        background-size: 220px 220px, 300px 300px, 260px 260px, 100% 100%;
+    }
+
     /* 키보드 포커스: 금색 링 */
     .tds-focus {
         outline: none;

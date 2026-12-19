@@ -21,13 +21,15 @@ export default function RibbonIntro() {
     const dragRef = useRef<{ startX: number; startPull: number } | null>(null);
 
     useEffect(() => {
-        // ?intro=off 는 QA·스크린샷용으로 인트로를 건너뛴다.
-        if (new URLSearchParams(window.location.search).get("intro") === "off") {
+        const off =
+            new URLSearchParams(window.location.search).get("intro") === "off";
+        const pending = sessionStorage.getItem(PENDING_KEY) === "1";
+
+        // 응모 제출 직후 EntryForm이 미리 숨겨 둔 페이지를, 인트로가 뜨지 않는 경우에는 되돌린다.
+        if (off || !pending) {
+            document.documentElement.classList.remove("intro-active");
             return;
         }
-
-        // 응모를 막 마친 사람에게만 연다. 이미 응모한 사람이 다시 들어오면 열지 않는다.
-        if (sessionStorage.getItem(PENDING_KEY) !== "1") return;
 
         const timer = window.setTimeout(() => setIsActive(true), 0);
         return () => window.clearTimeout(timer);
@@ -140,7 +142,7 @@ export default function RibbonIntro() {
     // 페이지(.page-shell)가 인트로 동안 숨겨지므로, 오버레이는 body로 빼서 같이 숨지 않게 한다.
     return createPortal(
         <div
-            className={`fixed inset-0 z-50 flex flex-col bg-canvas transition-opacity duration-500 ${
+            className={`night-sky fixed inset-0 z-50 flex flex-col transition-opacity duration-500 ${
                 isLeaving ? "pointer-events-none opacity-0" : "opacity-100"
             }`}
         >

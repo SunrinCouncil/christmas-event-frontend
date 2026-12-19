@@ -77,8 +77,14 @@ export default function EntryForm() {
                 throw rpcError;
             }
 
-            // 응모가 끝났으니, 완료 화면에서 선물 상자 열기 인트로를 한 번 재생한다.
+            // 응모가 끝났으니, 완료 화면에서 트리 불 켜기 인트로를 한 번 재생한다.
+            // 완료 화면이 먼저 번쩍이지 않도록 새 화면이 그려지기 전에 페이지를 숨겨 둔다.
             sessionStorage.setItem("christmas-intro-pending", "1");
+            document.documentElement.classList.add("intro-active");
+            // 인트로가 끝내 뜨지 않더라도 페이지가 숨은 채로 남지 않게 한다.
+            window.setTimeout(() => {
+                document.documentElement.classList.remove("intro-active");
+            }, 4000);
             router.refresh();
         } catch (submitError) {
             console.error("응모 등록에 실패했습니다:", submitError);

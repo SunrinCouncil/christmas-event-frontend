@@ -45,14 +45,9 @@ export default function EntryForm() {
 
         setIsSubmitting(true);
 
-        // 서버 액션이 끝나면 Next가 자동으로 화면을 다시 그리므로, 완료 화면(=RibbonIntro)이
-        // 마운트되기 전에 플래그와 페이지 숨김을 세워 둬야 인트로가 뜬다. 실패하면 되돌린다.
+        // 서버 액션이 끝나면 Next가 자동으로 완료 화면을 그린다. 그때 RibbonIntro가
+        // 인트로를 띄울 수 있게 미리 플래그만 세워 둔다. 페이지는 업로드하는 동안 그대로 보여준다.
         sessionStorage.setItem("christmas-intro-pending", "1");
-        document.documentElement.classList.add("intro-active");
-        const releasePage = () => {
-            sessionStorage.removeItem("christmas-intro-pending");
-            document.documentElement.classList.remove("intro-active");
-        };
 
         try {
             const formData = new FormData();
@@ -62,19 +57,15 @@ export default function EntryForm() {
             const result = await submitEntry(formData);
 
             if (result.error) {
-                releasePage();
+                sessionStorage.removeItem("christmas-intro-pending");
                 setError(result.error);
                 setIsSubmitting(false);
                 return;
             }
 
-            // 인트로가 끝내 뜨지 않더라도 페이지가 숨은 채로 남지 않게 한다.
-            window.setTimeout(() => {
-                document.documentElement.classList.remove("intro-active");
-            }, 4000);
             router.refresh();
         } catch (submitError) {
-            releasePage();
+            sessionStorage.removeItem("christmas-intro-pending");
             console.error("응모 등록에 실패했습니다:", submitError);
             setError(
                 "응모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려 주세요.",

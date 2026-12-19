@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import TreeScene from "@/components/TreeScene";
 
@@ -20,17 +20,19 @@ export default function RibbonIntro() {
     const trackRef = useRef<HTMLDivElement>(null);
     const dragRef = useRef<{ startX: number; startPull: number } | null>(null);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const off =
             new URLSearchParams(window.location.search).get("intro") === "off";
         const pending = sessionStorage.getItem(PENDING_KEY) === "1";
 
-        // 응모 제출 직후 EntryForm이 미리 숨겨 둔 페이지를, 인트로가 뜨지 않는 경우에는 되돌린다.
+        // 인트로가 뜨지 않는 경우에는 페이지를 그대로 보여준다.
         if (off || !pending) {
             document.documentElement.classList.remove("intro-active");
             return;
         }
 
+        // 첫 페인트 전에 완료 화면을 숨겨 번쩍임 없이 인트로 오버레이로 넘긴다.
+        document.documentElement.classList.add("intro-active");
         const timer = window.setTimeout(() => setIsActive(true), 0);
         return () => window.clearTimeout(timer);
     }, []);

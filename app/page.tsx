@@ -65,7 +65,7 @@ async function HomeContent({ searchParams }: HomeProps) {
         return (
             <Shell>
                 <div
-                    className="rise mt-2 h-[230px]"
+                    className="rise mt-2 h-[clamp(96px,15dvh,200px)]"
                     style={{ animationDelay: "40ms" }}
                 >
                     <TreeScene charge={0.7} />
@@ -77,11 +77,11 @@ async function HomeContent({ searchParams }: HomeProps) {
                     <img
                         src="/title.svg"
                         alt="선린산타의 선물大작전"
-                        className="mx-auto h-auto w-full max-w-[360px]"
+                        className="mx-auto block h-[clamp(78px,14dvh,165px)] w-auto"
                     />
                 </h1>
                 <p
-                    className="t-body rise mt-2 text-white/80"
+                    className="t-body rise mt-1 text-white/80"
                     style={{ animationDelay: "180ms" }}
                 >
                     1·2학년 1인 1회. 칭찬 인증서에 선생님 싸인을 받아 사진으로
@@ -89,7 +89,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                 </p>
 
                 <div
-                    className="rise mt-6 rounded-[10px] bg-surface px-5 py-4"
+                    className="rise mt-3 rounded-[10px] bg-surface px-5 py-2.5"
                     style={{ animationDelay: "240ms" }}
                 >
                     <div className="flex items-center justify-between gap-4">
@@ -98,7 +98,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                             {ENTRY_PERIOD_LABEL}
                         </span>
                     </div>
-                    <div className="my-3 h-px bg-line" />
+                    <div className="my-1.5 h-px bg-line" />
                     <div className="flex items-center justify-between gap-4">
                         <span className="t-small text-body">당첨 발표</span>
                         <span className="t-small font-semibold text-fg">
@@ -107,11 +107,11 @@ async function HomeContent({ searchParams }: HomeProps) {
                     </div>
                 </div>
 
-                <div className="rise mt-4" style={{ animationDelay: "300ms" }}>
+                <div className="rise mt-2" style={{ animationDelay: "300ms" }}>
                     {PRIZES.filter((prize) => prize.rank <= 3).map((prize) => (
                         <div
                             key={prize.rank}
-                            className="flex items-baseline gap-3 border-b border-white/15 py-2.5 last:border-b-0"
+                            className="flex items-baseline gap-3 border-b border-white/15 py-1.5 last:border-b-0"
                         >
                             <span className="t-small w-8 shrink-0 font-semibold text-gold">
                                 {prize.rank}등
@@ -121,7 +121,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                             </span>
                         </div>
                     ))}
-                    <p className="t-caption mt-2 text-white/70">
+                    <p className="t-caption mt-1.5 text-white/70">
                         4등부터 {PRIZES.length}등까지 상품이 더 있어요.
                     </p>
                 </div>
@@ -132,7 +132,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                     </p>
                 )}
 
-                <div className="mt-auto pt-8 sm:mt-8 sm:pt-0">
+                <div className="mt-auto pt-4 sm:mt-4 sm:pt-0">
                     <LoginButton />
                 </div>
             </Shell>
@@ -355,7 +355,7 @@ function Shell({
     tree?: "unlit" | "lit";
 }) {
     return (
-        <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-10 pb-8">
+        <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-6 pb-4">
             <p className="t-caption text-white/70">
                 선린인터넷고등학교 학생회
             </p>

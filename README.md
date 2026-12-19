@@ -4,7 +4,7 @@
 
 - 참가: 1·2학년, 1인 1회
 - 응모: 12/21 ~ 12/24 — 로그인 → 칭찬 인증서 사진 + 선생님 성함 + 경고 확인 → 응모
-- 발표: 12/28 — 로그인 후 당첨 결과 확인 (1~7등, 총 28명)
+- 발표: 12/28 — 로그인 후 당첨 결과 확인 (1~7등, 총 25명)
 - 흐름: 응모 폼 → 제출 성공 시 선물 상자 열기 인트로 → 완료 / 발표 후 결과 화면
 
 Next.js(App Router) + Supabase(Auth, Postgres, Storage) + three.js.
@@ -33,7 +33,7 @@ npm run dev
    - `entries` 테이블 (사용자당 1건: 이메일, 선생님 성함, 사진 경로, 시각)
    - RPC `submit_entry(선생님 성함, 사진 경로)` · `get_my_entry()`
 3. 기존 테이블을 준비합니다.
-   - `prizes`: `id, name, total_count, remaining_count, weight` — 1~7등, 총 28개
+   - `prizes`: `id, name, total_count, remaining_count, weight` — 1~7등, 공지 기준 총 25개 (1·2·3·3·4·5·7)
    - `raffle_results`: 당첨자 배정 결과
    - RPC `get_my_christmas_prize()`: 본인 당첨 상품 이름을 돌려줍니다.
 

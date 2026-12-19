@@ -7,7 +7,8 @@ export const SCHOOL_DOMAIN = "sunrint.hs.kr";
 export const ENTRY_CLOSE = new Date("2026-12-24T23:59:59+09:00");
 export const REVEAL_DATE = new Date("2026-12-28T00:00:00+09:00");
 
-// 2026-12-16 결제 내역 기준. 총 28명. 금액은 사이트에 공개하지 않는다.
+// 공지된 당첨 규모: 1·2·3·3·4·5·7 = 25명. 금액은 사이트에 공개하지 않는다.
+// (결제 내역은 4~6등이 각 1개씩 더 있어 28개지만, 발표 기준은 공지 수량을 따른다.)
 export const PRIZES = [
     {
         rank: 1,
@@ -29,19 +30,19 @@ export const PRIZES = [
     },
     {
         rank: 4,
-        count: 4,
+        count: 3,
         name: "랜턴 워터볼 무드등",
         product: "제이컴퍼니 사각 랜턴 워터볼 무드등 10.5×28cm",
     },
     {
         rank: 5,
-        count: 5,
+        count: 4,
         name: "LED 라이트바",
         product: "비상 라이트바 게이밍 모니터 간접조명 LED바 세트",
     },
     {
         rank: 6,
-        count: 6,
+        count: 5,
         name: "별빛 프로젝터 무드등",
         product: "디에스가추몰 USB 별빛 프로젝터 무드등 디스크 6종",
     },
@@ -52,6 +53,11 @@ export const PRIZES = [
         product: "디폼블럭 8mm LED 크리스마스 트리 만들기 1인세트",
     },
 ] as const;
+
+export const TOTAL_WINNERS = PRIZES.reduce(
+    (sum, prize) => sum + prize.count,
+    0,
+);
 
 export const LOGIN_ERROR_MESSAGES = {
     invalid_domain: "학교 이메일 계정으로만 참여할 수 있습니다.",

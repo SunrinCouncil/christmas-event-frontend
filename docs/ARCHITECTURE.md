@@ -166,7 +166,7 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 
 | 객체 | 내용 |
 |---|---|
-| `prizes` | `id, name, total_count, remaining_count, weight`. 1~7등 총 28개 (2026-12-16 결제 내역 기준) |
+| `prizes` | `id, name, total_count, remaining_count, weight`. 1~7등, 공지 기준 총 25명 (1·2·3·3·4·5·7) |
 | `raffle_results` | 당첨자 배정 결과 |
 | `get_my_christmas_prize()` | 본인 당첨 상품 이름 반환 (없으면 null) |
 
@@ -214,7 +214,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 | `SCHOOL_DOMAIN` | `sunrint.hs.kr` |
 | `ENTRY_CLOSE` | 2026-12-24 23:59:59+09:00 |
 | `REVEAL_DATE` | 2026-12-28 00:00:00+09:00 |
-| `PRIZES` | 1~7등 이름·수량 (1/2/3/4/5/6/7명, 총 28) |
+| `PRIZES` | 1~7등 이름·수량 (공지 기준 1/2/3/3/4/5/7명, 총 25명) |
 
 - 응모 시작(`ENTRY_OPEN`)은 현재 코드에서 검사하지 않는다(마감만 막음).
 - 결과 공개 전에는 응모 완료 화면까지만 보이고, 공개 후부터 `get_my_christmas_prize`를 호출한다.

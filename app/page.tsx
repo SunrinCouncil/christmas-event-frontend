@@ -71,11 +71,14 @@ async function HomeContent({ searchParams }: HomeProps) {
                     <TreeScene charge={0.7} />
                 </div>
 
-                <h1
-                    className="t-h1 rise mt-1 text-white"
-                    style={{ animationDelay: "120ms" }}
-                >
-                    선린산타의 선물<span className="text-gold">大</span>작전
+                <h1 className="rise mt-1" style={{ animationDelay: "120ms" }}>
+                    {/* 타이포 SVG는 정적 자산이고 크기가 커서 next/image 최적화 대상에서 뺀다. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/title.svg"
+                        alt="선린산타의 선물大작전"
+                        className="mx-auto h-auto w-full max-w-[360px]"
+                    />
                 </h1>
                 <p
                     className="t-body rise mt-2 text-white/80"

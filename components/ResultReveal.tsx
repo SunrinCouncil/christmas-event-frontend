@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import GiftScene from "@/components/GiftScene";
+import TreeScene from "@/components/TreeScene";
 
 const SUSPENSE_MS = 1900;
 
@@ -30,10 +30,12 @@ export default function ResultReveal({ children }: { children: ReactNode }) {
             className="flex flex-1 flex-col items-center justify-center text-center"
         >
             <div className="h-[150px] w-full">
-                <GiftScene />
+                <TreeScene />
             </div>
-            <p className="t-h3 throb mt-4">두근두근…</p>
-            <p className="t-small mt-2 text-body">당첨 결과를 확인하고 있어요</p>
+            <p className="t-h3 throb mt-4 text-white">두근두근…</p>
+            <p className="t-small mt-2 text-white/75">
+                당첨 결과를 확인하고 있어요
+            </p>
         </div>
     );
 }

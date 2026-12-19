@@ -35,7 +35,7 @@ export default function LoginButton() {
                 type="button"
                 onClick={handleLogin}
                 disabled={isLoading}
-                className="tds-focus t-body w-full rounded-[16px] bg-action px-5 font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-50"
+                className="tds-focus t-body w-full rounded-[16px] bg-action px-5 font-bold text-action-ink transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-50"
                 style={{ height: 56 }}
             >
                 {isLoading ? "로그인 페이지로 이동 중…" : "Google 계정으로 로그인"}

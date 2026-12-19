@@ -90,7 +90,10 @@ export default function EntryForm() {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col">
+        <form
+            onSubmit={handleSubmit}
+            className="mt-4 flex flex-col rounded-[16px] bg-surface p-5 text-fg"
+        >
             <h2
                 className="t-body rise font-semibold text-fg"
                 style={{ animationDelay: "40ms" }}
@@ -172,14 +175,14 @@ export default function EntryForm() {
             <button
                 type="submit"
                 disabled={isSubmitting}
-                className="tds-focus t-body rise mt-6 flex w-full items-center justify-center gap-2 rounded-[16px] bg-action px-5 font-semibold text-white transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-60"
+                className="tds-focus t-body rise mt-6 flex w-full items-center justify-center gap-2 rounded-[16px] bg-action px-5 font-bold text-action-ink transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-60"
                 style={{ height: 56, animationDelay: "370ms" }}
             >
                 {isSubmitting ? (
                     <>
                         <span
                             aria-hidden
-                            className="spin inline-block h-4 w-4 rounded-full border-2 border-white/40 border-t-white"
+                            className="spin inline-block h-4 w-4 rounded-full border-2 border-action-ink/30 border-t-action-ink"
                         />
                         올리는 중…
                     </>

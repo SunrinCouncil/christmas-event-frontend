@@ -13,19 +13,19 @@ export const PRIZES = [
     {
         rank: 1,
         count: 1,
-        name: "4K 빔프로젝터",
+        name: "빔프로젝터",
         product: "PYHO 4K 스마트 빔프로젝터 (MX10Ultra)",
     },
     {
         rank: 2,
         count: 2,
-        name: "포토 프린터",
+        name: "포토프린터",
         product: "샤오미 휴대용 포토 프린터 1S",
     },
     {
         rank: 3,
         count: 3,
-        name: "오르골 스노우볼",
+        name: "인테리어용 오르골",
         product: "에이폼 크리스마스 오르골 트리 스노우볼 대형",
     },
     {

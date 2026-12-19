@@ -6,7 +6,7 @@
 ## 1. 한 줄 요약
 
 Next.js 16 App Router 서버 컴포넌트가 Supabase에서 로그인·응모·당첨 상태를 읽어 한 페이지의 상태를 고르고,
-클라이언트 컴포넌트가 선물 상자 3D(three.js)·인트로 스와이프·인증서 업로드·결과 연출을 담당한다.
+클라이언트 컴포넌트가 눈 쌓인 트리 3D(three.js)·인트로 스와이프·인증서 업로드·결과 연출을 담당한다.
 배포는 Vercel, 데이터·인증·사진은 Supabase, 로그인은 학교 Google 계정.
 
 ## 2. 기술 스택
@@ -34,8 +34,8 @@ components/
   EntryForm.tsx     'use client'. 인증서 사진 + 선생님 성함 + 경고 동의 → Storage 업로드 → RPC
   ReceiptUpload.tsx 'use client'. 당첨 화면의 수령 인증 사진 미리보기(저장 안 함)
   LoginButton.tsx   'use client'. Google OAuth 시작
-  GiftScene.tsx     'use client'. three.js 선물 상자 (ribbon/open props)
-  RibbonIntro.tsx   'use client'. 첫 응모 직후 1회: 스와이프로 리본 풀기 오버레이
+  TreeScene.tsx     'use client'. three.js 눈 쌓인 트리 (charge/lit props)
+  RibbonIntro.tsx   'use client'. 응모 직후 1회: 스와이프로 트리 불 켜기 오버레이
   ResultReveal.tsx  'use client'. 결과 전 1.9초 "두근두근" 연출
 utils/
   event.ts          공통 상수 (도메인, 날짜, 상품 목록, 로그인 오류 문구)
@@ -63,7 +63,7 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 
 ```
 비로그인
- └─ 랜딩: 묶인 선물 상자(GiftScene) + 일정 + 1~3등 상품 + Google 로그인 버튼
+ └─ 랜딩: 불 켜진 트리(TreeScene) + 타이틀 + 일정 + 1~3등 상품 + Google 로그인 버튼
      └─ 로그인 → /auth/callback → / (error 쿼리로 실패 사유 표시)
 
 로그인
@@ -80,7 +80,7 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
      └─ 응모 있음 & 지금 >= REVEAL_DATE
           └─ rpc("get_my_christmas_prize")
                ├─ 오류 → "상품 결과를 불러오지 못했습니다"
-               ├─ null → ResultReveal(두근두근) → "아쉽네요!" (빈 상자)
+               ├─ null → ResultReveal(두근두근) → "아쉽네요!" (트리)
                └─ 상품명 → ResultReveal(두근두근) → "축하합니다!" + 색종이 + 당첨 상품 + ReceiptUpload
 ```
 
@@ -88,11 +88,11 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 
 ## 6. 컴포넌트 상세
 
-### GiftScene (three.js)
-- props: `ribbon`(0~1), `open`(boolean). 값은 ref로 받아 rAF 루프에서 읽는다.
-- 씬: 빨간 라운드 박스 + 뚜껑(림/상판) + 금색 리본 띠 4개 + 곡선 루프 4개 + 매듭 + 앞 갈래 2개 + 안쪽 어두운 면 + 바닥 그림자 + 눈 입자 90개.
-- 조명: Hemisphere + Directional(key) + Directional(rim), `RoomEnvironment` PMREM 환경 반사(환경 생성 실패 시 환경 없이 계속).
-- `ribbon`이 커지면 상자가 미세하게 떨리고, `open`이면 리본 그룹이 아래로 떨어지며 투명해지고 뚜껑이 뒤로 젖혀진다.
+### TreeScene (three.js)
+- props: `charge`(0~1), `lit`(boolean). 값은 ref로 받아 rAF 루프에서 읽는다.
+- 씬: 밤하늘 배경의 눈 쌓인 트리 — 줄기 + 초록 가지 6단 + 눈 덮개 6단 + 전구 26개 + 꼭대기 별(ExtrudeGeometry) + 바닥 그림자 + 눈 입자 90개.
+- 조명: Hemisphere + Directional(key) + Directional(rim, 금색), `RoomEnvironment` PMREM 환경 반사(환경 생성 실패 시 환경 없이 계속).
+- `charge`가 커지면 전구가 아래에서 위로 하나씩 켜지고, `lit`이면 전구가 반짝이고 별이 빛난다.
 - `prefers-reduced-motion`이면 1프레임만 렌더. `document.hidden`이면 렌더 생략.
 - 초기화 전체가 try/catch로 감싸져 있어 3D가 실패해도 페이지는 정상 동작. cleanup에서 rAF·ResizeObserver·PMREM·환경 텍스처·지오메트리/머티리얼·렌더러 정리.
 - 카메라 거리는 컨테이너 비율에 맞춰 조정(`resize`).
@@ -101,13 +101,13 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
 - 렌더 위치: 응모 완료 화면. `createPortal(..., document.body)`로 body에 직접 붙는다(페이지 숨김에 영향받지 않게).
 - 조건: `sessionStorage["christmas-intro-pending"] === "1"`이고 `?intro=off`가 아닐 때만 활성화.
 - 동작: 드래그(포인터) 또는 키보드(`←/→/End`, role=slider)로 `pull` 0~1을 올리고, 0.65 이상에서 놓으면 `finish()`.
-  - `finish()`: `isReleased` → 상자 열림, pending 키 삭제 → 0.9초 후 페이드 → 1.5초 후 언마운트.
+  - `finish()`: `isReleased` → 트리 불 켜짐, pending 키 삭제 → 0.9초 후 페이드 → 1.5초 후 언마운트.
   - 인트로 동안 `<html>`에 `intro-active` 클래스를 붙여 `.page-shell`을 숨긴다(opacity 0, scale 0.92, translateY 36). 해제 시 페이지가 스프링으로 올라온다.
   - 안전장치: 인트로가 6초 안에 끝나지 않으면 클래스를 강제로 제거.
 - 건너뛰기 버튼 있음.
 
 ### ResultReveal
-- 결과 내용을 감싸 1.9초 동안 닫힌 `GiftScene` + "두근두근…"(throb) + "당첨 결과를 확인하고 있어요"를 보여준 뒤 children 표시.
+- 결과 내용을 감싸 1.9초 동안 불 꺼진 `TreeScene` + "두근두근…"(throb) + "당첨 결과를 확인하고 있어요"를 보여준 뒤 children 표시.
 - reduced-motion이면 지연 0.
 
 ### EntryForm
@@ -221,8 +221,9 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
 ## 12. 디자인/스타일
 
-- 기준 문서: `docs/DESIGN.md` (Toss). 캔버스 흰색, `#f2f4f6` 서피스, 28/24px 제목, 56px 라운드 16 버튼, 포커스 링.
-- 크리스마스 테마로 주요 동작은 빨강 `#d22030`, 포인트는 초록 `#027648`.
+- 포스터 테마: 밤하늘 남색 `#0a1130`~`#1d2c63`, 눈 흰색, 트리 초록 `#157a3a`, 금색 별·전구·주요 동작 `#ffc63d`(글씨는 남색 `#101a44`).
+- 제목(t-h1/h2/h3)은 손글씨 폰트 `온글잎 박다현체`(`app/fonts/OngleipParkDahyun.ttf`, `next/font/local`, `--font-hand`), 본문은 Noto Sans KR.
+- 기준 문서: `docs/DESIGN.md` (Toss)의 구조·타입·포커스 계약을 유지하고 색과 제목 폰트를 포스터에 맞춤.
 - 접근성: `prefers-reduced-motion`이면 rise/pop/spin/pulse-ring/confetti/throb 및 3D 애니메이션 정지.
 - `/?intro=off`로 인트로를 건너뛴다(검수/스크린샷용).
 

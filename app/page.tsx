@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import EntryForm from "@/components/EntryForm";
-import GiftScene from "@/components/GiftScene";
+import TreeScene from "@/components/TreeScene";
 import LoginButton from "@/components/LoginButton";
 import ReceiptUpload from "@/components/ReceiptUpload";
 import ResultReveal from "@/components/ResultReveal";
@@ -24,7 +24,7 @@ const REVEAL_DAY_LABEL = "12월 28일";
 const ALERT = "t-small mt-4 rounded-[6px] bg-[#ffeeee] px-4 py-3 text-danger";
 
 // 당첨 화면 색종이. 서버와 클라이언트가 같은 배치를 그리도록 고정된 계산만 쓴다.
-const CONFETTI_COLORS = ["#d22030", "#ee3746", "#027648", "#e8b04b", "#ffc342"];
+const CONFETTI_COLORS = ["#ffc63d", "#ffe08a", "#157a3a", "#9fd3ff", "#ffffff"];
 const CONFETTI = Array.from({ length: 26 }, (_, index) => {
     const rand = (seed: number) => {
         const value = Math.sin((index + 1) * 12.9898 + seed * 78.233) * 43758.5453;
@@ -65,20 +65,20 @@ async function HomeContent({ searchParams }: HomeProps) {
         return (
             <Shell>
                 <div
-                    className="rise mt-2 h-[210px]"
+                    className="rise mt-2 h-[230px]"
                     style={{ animationDelay: "40ms" }}
                 >
-                    <GiftScene />
+                    <TreeScene charge={0.7} />
                 </div>
 
                 <h1
-                    className="t-h1 rise mt-1"
+                    className="t-h1 rise mt-1 text-white"
                     style={{ animationDelay: "120ms" }}
                 >
-                    크리스마스 상품 추첨
+                    선린산타의 선물<span className="text-gold">大</span>작전
                 </h1>
                 <p
-                    className="t-body rise mt-2 text-body"
+                    className="t-body rise mt-2 text-white/80"
                     style={{ animationDelay: "180ms" }}
                 >
                     1·2학년 1인 1회. 칭찬 인증서에 선생님 싸인을 받아 사진으로
@@ -86,7 +86,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                 </p>
 
                 <div
-                    className="rise mt-6 rounded-[6px] bg-surface px-5 py-4"
+                    className="rise mt-6 rounded-[10px] bg-surface px-5 py-4"
                     style={{ animationDelay: "240ms" }}
                 >
                     <div className="flex items-center justify-between gap-4">
@@ -108,15 +108,17 @@ async function HomeContent({ searchParams }: HomeProps) {
                     {PRIZES.filter((prize) => prize.rank <= 3).map((prize) => (
                         <div
                             key={prize.rank}
-                            className="flex items-baseline gap-3 border-b border-line py-2.5 last:border-b-0"
+                            className="flex items-baseline gap-3 border-b border-white/15 py-2.5 last:border-b-0"
                         >
-                            <span className="t-small w-8 shrink-0 font-semibold text-accent">
+                            <span className="t-small w-8 shrink-0 font-semibold text-gold">
                                 {prize.rank}등
                             </span>
-                            <span className="t-small text-fg">{prize.name}</span>
+                            <span className="t-small text-white">
+                                {prize.name}
+                            </span>
                         </div>
                     ))}
-                    <p className="t-caption mt-2 text-body">
+                    <p className="t-caption mt-2 text-white/70">
                         4등부터 {PRIZES.length}등까지 상품이 더 있어요.
                     </p>
                 </div>
@@ -158,13 +160,15 @@ async function EntryStatus({ email }: { email?: string }) {
 
         return (
             <Shell>
-                <h1 className="t-h3 mt-4">응모 정보를 불러오지 못했습니다.</h1>
+                <h1 className="t-h3 mt-4 text-white">
+                    응모 정보를 불러오지 못했습니다.
+                </h1>
                 <p role="alert" className={ALERT}>
                     {missingTable
                         ? "응모 테이블이 아직 없습니다. 관리자가 supabase/2026-12-19-entry.sql을 Supabase에서 실행해야 합니다."
                         : "잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려 주세요."}
                 </p>
-                <p className="t-caption mt-2 break-words text-body">
+                <p className="t-caption mt-2 break-words text-white/60">
                     오류: {entryError.code ?? "알 수 없음"} · {entryError.message}
                 </p>
                 <SignOutButton />
@@ -176,8 +180,10 @@ async function EntryStatus({ email }: { email?: string }) {
         if (await hasDatePassed(ENTRY_CLOSE)) {
             return (
                 <Shell>
-                    <h1 className="t-h3 mt-4">응모 기간이 끝났습니다.</h1>
-                    <p className="t-small mt-2 text-body">
+                    <h1 className="t-h3 mt-4 text-white">
+                        응모 기간이 끝났습니다.
+                    </h1>
+                    <p className="t-small mt-2 text-white/80">
                         응모는 {ENTRY_PERIOD_LABEL}에 마감됐습니다. 당첨 발표는{" "}
                         {REVEAL_DAY_LABEL}입니다.
                     </p>
@@ -187,10 +193,12 @@ async function EntryStatus({ email }: { email?: string }) {
         }
 
         return (
-            <Shell gift="tied">
-                <h1 className="t-h3 rise mt-4">칭찬 인증서로 응모하기</h1>
+            <Shell tree="unlit">
+                <h1 className="t-h3 rise mt-4 text-white">
+                    칭찬 인증서로 응모하기
+                </h1>
                 <p
-                    className="t-small rise mt-2 break-words text-body"
+                    className="t-small rise mt-2 break-words text-white/70"
                     style={{ animationDelay: "80ms" }}
                 >
                     {email}
@@ -205,12 +213,14 @@ async function EntryStatus({ email }: { email?: string }) {
         return (
             <>
                 <RibbonIntro />
-                <Shell gift="open">
-                    <h1 className="t-h3 pop mt-4">응모가 완료되었습니다.</h1>
-                    <p className="t-small mt-2 break-words text-body">
+                <Shell tree="lit">
+                    <h1 className="t-h3 pop mt-4 text-white">
+                        응모가 완료되었습니다.
+                    </h1>
+                    <p className="t-small mt-2 break-words text-white/80">
                         {email} · {entry.teacher_name} 선생님
                     </p>
-                    <p className="t-small mt-4 text-body">
+                    <p className="t-small mt-4 text-white/80">
                         당첨 발표는 {REVEAL_DAY_LABEL}입니다. 그날 다시 접속해
                         확인해 주세요.
                     </p>
@@ -229,12 +239,14 @@ async function EntryStatus({ email }: { email?: string }) {
 
         return (
             <Shell>
-                <h1 className="t-h3 mt-4">상품 결과를 불러오지 못했습니다.</h1>
+                <h1 className="t-h3 mt-4 text-white">
+                    상품 결과를 불러오지 못했습니다.
+                </h1>
                 <p role="alert" className={ALERT}>
                     결과를 조회할 수 없습니다. 관리자에게 권한 설정을 확인해
                     달라고 요청해 주세요.
                 </p>
-                <p className="t-caption mt-2 break-words text-body">
+                <p className="t-caption mt-2 break-words text-white/60">
                     오류: {resultError.code ?? "알 수 없음"} · {resultError.message}
                 </p>
                 <SignOutButton />
@@ -248,18 +260,18 @@ async function EntryStatus({ email }: { email?: string }) {
                 <ResultReveal>
                     <div className="flex flex-1 flex-col items-center pt-2 text-center">
                         <div className="h-[150px] w-full">
-                            <GiftScene open />
+                            <TreeScene lit />
                         </div>
-                        <h1 className="t-h2 pop mt-2">아쉽네요!</h1>
+                        <h1 className="t-h2 pop mt-2 text-white">아쉽네요!</h1>
                         <p
-                            className="t-body rise mt-2 text-body"
+                            className="t-body rise mt-2 text-white/80"
                             style={{ animationDelay: "140ms" }}
                         >
                             이번에는 당첨되지 않았어요.
                             <br />
                             다음 크리스마스 이벤트에서 다시 만나요.
                         </p>
-                        <p className="t-caption rise mt-5 break-words text-body">
+                        <p className="t-caption rise mt-5 break-words text-white/60">
                             {email}
                         </p>
                         <div className="mt-auto w-full pt-10">
@@ -296,11 +308,11 @@ async function EntryStatus({ email }: { email?: string }) {
                         ))}
                     </div>
                     <div className="h-[150px] w-full">
-                        <GiftScene open />
+                        <TreeScene lit />
                     </div>
-                    <h1 className="t-h1 pop mt-2">축하합니다!</h1>
+                    <h1 className="t-h1 pop mt-2 text-white">축하합니다!</h1>
                     <p
-                        className="t-body rise mt-2 break-words text-body"
+                        className="t-body rise mt-2 break-words text-white/85"
                         style={{ animationDelay: "140ms" }}
                     >
                         {email}님이 당첨되셨어요.
@@ -334,17 +346,19 @@ async function EntryStatus({ email }: { email?: string }) {
 
 function Shell({
     children,
-    gift,
+    tree,
 }: {
     children: ReactNode;
-    gift?: "tied" | "open";
+    tree?: "unlit" | "lit";
 }) {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-10 pb-8">
-            <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
-            {gift ? (
-                <div className="mt-2 h-[140px] shrink-0">
-                    <GiftScene open={gift === "open"} />
+            <p className="t-caption text-white/70">
+                선린인터넷고등학교 학생회
+            </p>
+            {tree ? (
+                <div className="mt-2 h-[150px] shrink-0">
+                    <TreeScene lit={tree === "lit"} />
                 </div>
             ) : null}
             {children}
@@ -360,7 +374,7 @@ function SignOutButton({ center = false }: { center?: boolean }) {
         >
             <button
                 type="submit"
-                className="tds-focus t-small rounded-[6px] font-semibold text-body underline underline-offset-4 transition-colors hover:text-fg"
+                className="tds-focus t-small rounded-[6px] font-semibold text-white/70 underline underline-offset-4 transition-colors hover:text-white"
             >
                 로그아웃
             </button>

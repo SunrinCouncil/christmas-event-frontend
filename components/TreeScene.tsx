@@ -1,0 +1,360 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+const GREEN = 0x157a3a;
+const SNOW = 0xf2f7ff;
+const GOLD = 0xffc63d;
+const TRUNK = 0x6b4226;
+
+type Props = {
+    /** 0 = 꺼짐, 1 = 다 켜지기 직전. 인트로 스와이프가 이 값을 움직인다. */
+    charge?: number;
+    /** true가 되면 트리 전체에 불이 들어오고 별이 빛난다. */
+    lit?: boolean;
+};
+
+// 포스터의 눈 쌓인 트리. 움직임을 줄이려는 설정에서는 한 프레임만 그린다.
+export default function TreeScene({ charge = 0, lit = false }: Props) {
+    const hostRef = useRef<HTMLDivElement>(null);
+    const chargeRef = useRef(charge);
+    const litRef = useRef(lit);
+
+    useEffect(() => {
+        chargeRef.current = charge;
+    }, [charge]);
+
+    useEffect(() => {
+        litRef.current = lit;
+    }, [lit]);
+
+    useEffect(() => {
+        const host = hostRef.current;
+        if (!host) return;
+
+        let renderer: THREE.WebGLRenderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        } catch (error) {
+            console.error("WebGL을 시작하지 못했습니다:", error);
+            return;
+        }
+
+        let frame = 0;
+        let observer: ResizeObserver | null = null;
+        let pmrem: THREE.PMREMGenerator | null = null;
+        let scene: THREE.Scene | null = null;
+        let disposed = false;
+
+        const cleanup = () => {
+            if (disposed) return;
+            disposed = true;
+            cancelAnimationFrame(frame);
+            observer?.disconnect();
+            pmrem?.dispose();
+            scene?.environment?.dispose();
+            scene?.traverse((object) => {
+                const mesh = object as THREE.Mesh;
+                mesh.geometry?.dispose();
+                const material = mesh.material;
+                if (Array.isArray(material)) material.forEach((m) => m.dispose());
+                else material?.dispose();
+            });
+            renderer.dispose();
+            renderer.domElement.remove();
+        };
+
+        // 3D는 장식이다. 어떤 이유로 실패해도 페이지는 그대로 떠야 한다.
+        try {
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.domElement.style.display = "block";
+            host.appendChild(renderer.domElement);
+
+            scene = new THREE.Scene();
+
+            try {
+                pmrem = new THREE.PMREMGenerator(renderer);
+                const room = new RoomEnvironment();
+                scene.environment = pmrem.fromScene(room, 0.04).texture;
+                room.dispose();
+            } catch (envError) {
+                console.error("환경 반사를 만들지 못했습니다:", envError);
+            }
+
+            const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+            camera.position.set(0, 0.6, 5.1);
+            camera.lookAt(0, 0.02, 0);
+
+            scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a3a6b, 0.9));
+
+            const key = new THREE.DirectionalLight(0xffffff, 1.5);
+            key.position.set(3, 5, 4.5);
+            scene.add(key);
+
+            const rim = new THREE.DirectionalLight(0xffd76a, 0.5);
+            rim.position.set(-3.5, 2, -3);
+            scene.add(rim);
+
+            const tree = new THREE.Group();
+
+            // 트리 아래 부드러운 그림자 (밤하늘 위에 뜬 느낌을 없앤다)
+            const shadowCanvas = document.createElement("canvas");
+            shadowCanvas.width = 128;
+            shadowCanvas.height = 128;
+            const shadowCtx = shadowCanvas.getContext("2d");
+            if (shadowCtx) {
+                const gradient = shadowCtx.createRadialGradient(
+                    64,
+                    64,
+                    0,
+                    64,
+                    64,
+                    64,
+                );
+                gradient.addColorStop(0, "rgba(4,8,26,0.55)");
+                gradient.addColorStop(0.55, "rgba(4,8,26,0.22)");
+                gradient.addColorStop(1, "rgba(4,8,26,0)");
+                shadowCtx.fillStyle = gradient;
+                shadowCtx.fillRect(0, 0, 128, 128);
+                const shadow = new THREE.Mesh(
+                    new THREE.PlaneGeometry(2.8, 2.8),
+                    new THREE.MeshBasicMaterial({
+                        map: new THREE.CanvasTexture(shadowCanvas),
+                        transparent: true,
+                        depthWrite: false,
+                    }),
+                );
+                shadow.rotation.x = -Math.PI / 2;
+                shadow.position.y = -1.52;
+                scene.add(shadow);
+            }
+
+            // 줄기
+            const trunkMat = new THREE.MeshStandardMaterial({
+                color: TRUNK,
+                roughness: 0.8,
+            });
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.17, 0.22, 0.55, 24),
+                trunkMat,
+            );
+            trunk.position.y = -1.3;
+            tree.add(trunk);
+
+            const greenMat = new THREE.MeshStandardMaterial({
+                color: GREEN,
+                roughness: 0.7,
+                envMapIntensity: 0.15,
+            });
+            const snowMat = new THREE.MeshStandardMaterial({
+                color: SNOW,
+                roughness: 0.85,
+                envMapIntensity: 0.1,
+            });
+
+            // 아래에서 위로 쌓이는 초록 가지 6단 + 눈 덮개
+            const tierSpecs = [
+                { radius: 1.08, y: -1.05, height: 0.62 },
+                { radius: 0.93, y: -0.7, height: 0.56 },
+                { radius: 0.78, y: -0.37, height: 0.5 },
+                { radius: 0.62, y: -0.06, height: 0.44 },
+                { radius: 0.46, y: 0.22, height: 0.4 },
+                { radius: 0.3, y: 0.47, height: 0.36 },
+            ];
+
+            for (const tier of tierSpecs) {
+                const branch = new THREE.Mesh(
+                    new THREE.ConeGeometry(tier.radius, tier.height, 40),
+                    greenMat,
+                );
+                branch.position.y = tier.y;
+                tree.add(branch);
+
+                const snowCap = new THREE.Mesh(
+                    new THREE.ConeGeometry(
+                        tier.radius * 0.82,
+                        tier.height * 0.46,
+                        40,
+                    ),
+                    snowMat,
+                );
+                snowCap.position.y = tier.y + tier.height * 0.26;
+                tree.add(snowCap);
+            }
+
+            // 전구: 스와이프한 만큼 아래에서 위로 하나씩 켜진다
+            const ledGeometry = new THREE.SphereGeometry(0.045, 12, 10);
+            const ledMaterials: THREE.MeshStandardMaterial[] = [];
+            const ledCount = 26;
+            for (let i = 0; i < ledCount; i += 1) {
+                const seed = (i * 37) % 100;
+                const tier = tierSpecs[i % tierSpecs.length];
+                const angle = (seed / 100) * Math.PI * 2;
+                const ring = 0.62 + ((i * 13) % 30) / 100;
+                const material = new THREE.MeshStandardMaterial({
+                    color: 0xfff2c2,
+                    emissive: 0xffb300,
+                    emissiveIntensity: 0.12,
+                    roughness: 0.4,
+                });
+                ledMaterials.push(material);
+
+                const led = new THREE.Mesh(ledGeometry, material);
+                led.position.set(
+                    Math.cos(angle) * tier.radius * ring,
+                    tier.y - tier.height * 0.12,
+                    Math.sin(angle) * tier.radius * ring,
+                );
+                tree.add(led);
+            }
+
+            // 꼭대기 별
+            const starShape = new THREE.Shape();
+            const spikes = 5;
+            const outer = 0.2;
+            const inner = 0.085;
+            for (let i = 0; i < spikes * 2; i += 1) {
+                const radius = i % 2 === 0 ? outer : inner;
+                const angle = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+                const x = Math.cos(angle) * radius;
+                const y = Math.sin(angle) * radius;
+                if (i === 0) starShape.moveTo(x, y);
+                else starShape.lineTo(x, y);
+            }
+            starShape.closePath();
+
+            const starMat = new THREE.MeshStandardMaterial({
+                color: GOLD,
+                emissive: 0xffb300,
+                emissiveIntensity: 0.5,
+                roughness: 0.3,
+                metalness: 0.5,
+            });
+            const star = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(starShape, {
+                    depth: 0.07,
+                    bevelEnabled: true,
+                    bevelThickness: 0.02,
+                    bevelSize: 0.02,
+                    bevelSegments: 2,
+                }),
+                starMat,
+            );
+            star.position.set(0, 0.86, -0.035);
+            tree.add(star);
+
+            tree.rotation.x = -0.04;
+            scene.add(tree);
+
+            // 눈: 천천히 내려오고 바닥에 닿으면 위로 돌아간다
+            const SNOW_COUNT = 90;
+            const positions = new Float32Array(SNOW_COUNT * 3);
+            for (let i = 0; i < SNOW_COUNT; i += 1) {
+                positions[i * 3] = (Math.random() - 0.5) * 5.4;
+                positions[i * 3 + 1] = Math.random() * 4 - 1.4;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 2.4 - 0.6;
+            }
+            const snowGeometry = new THREE.BufferGeometry();
+            snowGeometry.setAttribute(
+                "position",
+                new THREE.BufferAttribute(positions, 3),
+            );
+            const snow = new THREE.Points(
+                snowGeometry,
+                new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.035,
+                    transparent: true,
+                    opacity: 0.85,
+                    depthWrite: false,
+                }),
+            );
+            scene.add(snow);
+
+            const resize = () => {
+                const { clientWidth, clientHeight } = host;
+                if (!clientWidth || !clientHeight) return;
+                renderer.setSize(clientWidth, clientHeight);
+
+                const aspect = clientWidth / clientHeight;
+                camera.aspect = aspect;
+                camera.position.z = Math.max(
+                    5.1,
+                    1.35 / (Math.tan(Math.PI / 12) * aspect),
+                );
+                camera.updateProjectionMatrix();
+            };
+            resize();
+
+            observer = new ResizeObserver(resize);
+            observer.observe(host);
+
+            const still = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+            const clock = new THREE.Clock();
+
+            const draw = () => {
+                const elapsed = clock.getElapsedTime();
+                const pull = Math.min(Math.max(chargeRef.current, 0), 1);
+                const isLit = litRef.current;
+
+                tree.rotation.z = Math.sin(elapsed * 0.8) * 0.012;
+                tree.position.y = Math.sin(elapsed * 0.9) * 0.02;
+                star.rotation.y = elapsed * 0.9;
+                star.position.y = 0.86 + Math.sin(elapsed * 1.6) * 0.025;
+
+                for (let i = 0; i < ledMaterials.length; i += 1) {
+                    const order = i / ledMaterials.length;
+                    const level = isLit
+                        ? 0.9 + Math.sin(elapsed * 3.2 + i * 1.7) * 0.35
+                        : Math.max(0, Math.min(1, (pull - order) * 3));
+                    ledMaterials[i].emissiveIntensity = 0.12 + level * 2.4;
+                }
+
+                starMat.emissiveIntensity = isLit
+                    ? 1.5 + Math.sin(elapsed * 2.4) * 0.3
+                    : Math.max(0, (pull - 0.9) * 10) * 0.9;
+
+                const drops = snowGeometry.attributes
+                    .position as THREE.BufferAttribute;
+                for (let i = 0; i < SNOW_COUNT; i += 1) {
+                    drops.setY(i, drops.getY(i) - 0.004 - (i % 5) * 0.0006);
+                    if (drops.getY(i) < -1.5) drops.setY(i, 2.6);
+                }
+                drops.needsUpdate = true;
+
+                if (!document.hidden) renderer.render(scene!, camera);
+                frame = requestAnimationFrame(draw);
+            };
+
+            if (still) {
+                tree.rotation.z = 0;
+                if (litRef.current) {
+                    for (const material of ledMaterials) {
+                        material.emissiveIntensity = 2.4;
+                    }
+                    starMat.emissiveIntensity = 1.5;
+                }
+                renderer.render(scene, camera);
+            } else {
+                frame = requestAnimationFrame(draw);
+            }
+        } catch (error) {
+            console.error("트리를 그리지 못했습니다:", error);
+            cleanup();
+        }
+
+        return cleanup;
+    }, []);
+
+    return (
+        <div
+            ref={hostRef}
+            className="h-full w-full overflow-hidden [&>canvas]:h-full [&>canvas]:w-full"
+            aria-hidden
+        />
+    );
+}

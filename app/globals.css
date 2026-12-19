@@ -1,23 +1,27 @@
 @import "tailwindcss";
 
-/* DESIGN.md (Toss) 토큰만 쓴다. 값은 문서의 frontmatter에서 그대로 가져왔다. */
+/* 포스터 테마: 밤하늘 남색 + 눈 + 트리 초록 + 금색 별·전구 */
 @theme {
-    --color-canvas: #ffffff;
-    --color-fg: #191f28;
-    --color-body: #4e5968;
-    --color-muted: #8b95a1;
-    --color-surface: #f2f4f6;
-    --color-line: #e5e8eb;
-    --color-primary: #3182f6;
-    --color-primary-hover: #2272eb;
-    /* 크리스마스 배색: 동작은 빨강, 포인트는 초록. 흰 글씨 대비 5.26:1 */
-    --color-action: #d22030;
-    --color-action-hover: #bc1b2a;
-    --color-accent: #027648;
-    --color-weak: #ffeeee;
-    --color-weak-fg: #d22030;
-    --color-green-weak: #f0faf6;
-    --color-danger: #e42939;
+    --color-night-950: #0a1130;
+    --color-night-900: #101a44;
+    --color-night-800: #1b2a5e;
+    --color-canvas: #0b1233;
+    --color-snow: #f7faff;
+    --color-snow-100: #e8efff;
+    --color-fg: #16203f;
+    --color-body: #4b5984;
+    --color-muted: #7a86ad;
+    --color-surface: #eef3ff;
+    --color-line: #d9e2ff;
+    --color-action: #ffc63d;
+    --color-action-hover: #ffd35c;
+    --color-action-ink: #101a44;
+    --color-accent: #0f7a3d;
+    --color-green-weak: #e3f3e8;
+    --color-weak: #fff4d6;
+    --color-weak-fg: #8a5a00;
+    --color-danger: #d92d45;
+    --color-gold: #ffc63d;
     --font-sans: var(--font-noto), "Pretendard Variable", Pretendard, system-ui,
         sans-serif;
 }
@@ -25,38 +29,50 @@
 @layer base {
     body {
         min-height: 100dvh;
-        background-color: var(--color-canvas);
-        color: var(--color-fg);
+        color: #eef3ff;
         font-family: var(--font-sans);
+        background-color: var(--color-night-950);
+        background-image:
+            radial-gradient(circle at 18% 12%, rgb(255 255 255 / 0.55) 0 1px, transparent 2px),
+            radial-gradient(circle at 72% 26%, rgb(255 255 255 / 0.35) 0 1.5px, transparent 2.5px),
+            radial-gradient(circle at 40% 64%, rgb(255 255 255 / 0.28) 0 1px, transparent 2px),
+            linear-gradient(180deg, #0a1130 0%, #131e4c 55%, #1d2c63 100%);
+        background-size: 220px 220px, 300px 300px, 260px 260px, 100% 100%;
         -webkit-font-smoothing: antialiased;
     }
 
     ::selection {
-        background: #c9e2ff;
+        background: var(--color-action);
+        color: var(--color-action-ink);
     }
 }
 
 @layer components {
-    /* TDS Type roles from DESIGN.md */
     .t-h1 {
-        font-size: 1.75rem;
-        font-weight: 700;
-        line-height: 1.35;
-        letter-spacing: -0.02em;
+        font-family: var(--font-hand), var(--font-noto), sans-serif;
+        font-size: 2rem;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: 0;
+        word-break: keep-all;
     }
 
     .t-h2 {
-        font-size: 1.5rem;
-        font-weight: 700;
-        line-height: 1.35;
-        letter-spacing: -0.02em;
+        font-family: var(--font-hand), var(--font-noto), sans-serif;
+        font-size: 1.75rem;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: 0;
+        word-break: keep-all;
     }
 
     .t-h3 {
-        font-size: 1.375rem;
-        font-weight: 600;
-        line-height: 1.36;
-        letter-spacing: -0.01em;
+        font-family: var(--font-hand), var(--font-noto), sans-serif;
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1.3;
+        letter-spacing: 0;
+        word-break: keep-all;
     }
 
     .t-body {
@@ -127,13 +143,13 @@
 
     @keyframes pulse-ring {
         0% {
-            box-shadow: 0 0 0 0 rgb(210 32 48 / 0.35);
+            box-shadow: 0 0 0 0 rgb(255 198 61 / 0.45);
         }
         70% {
-            box-shadow: 0 0 0 14px rgb(210 32 48 / 0);
+            box-shadow: 0 0 0 14px rgb(255 198 61 / 0);
         }
         100% {
-            box-shadow: 0 0 0 0 rgb(210 32 48 / 0);
+            box-shadow: 0 0 0 0 rgb(255 198 61 / 0);
         }
     }
 
@@ -187,15 +203,15 @@
         }
     }
 
-    /* TDS keyboard focus contract: 1px #8ac0ff + 3px #b8d9ff */
+    /* 키보드 포커스: 금색 링 */
     .tds-focus {
         outline: none;
     }
 
     .tds-focus:focus-visible {
         box-shadow:
-            0 0 0 1px #f66570,
-            0 0 0 3px #ffd4d6;
+            0 0 0 1px #ffe08a,
+            0 0 0 3px #ffd35c;
     }
 }
 
@@ -218,7 +234,7 @@
     }
 }
 
-/* 인트로에서 리본이 풀리면 페이지가 상자에서 올라오듯 나타난다. */
+/* 인트로에서 불이 켜지면 페이지가 트리 아래에서 올라오듯 나타난다. */
 .page-shell {
     transition:
         opacity 500ms ease,

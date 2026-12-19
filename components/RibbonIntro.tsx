@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import GiftScene from "@/components/GiftScene";
+import TreeScene from "@/components/TreeScene";
 
 const THRESHOLD = 0.65;
 const KNOB = 56;
 const PENDING_KEY = "christmas-intro-pending";
 
-// 첫 접속 때 한 번: 리본을 옆으로 밀어 풀면 사이트로 들어간다.
+// 응모 직후 한 번: 트리의 불을 옆으로 밀어 켜면 사이트로 들어간다.
 export default function RibbonIntro() {
     const [isActive, setIsActive] = useState(false);
     const [pull, setPull] = useState(0);
@@ -33,7 +33,7 @@ export default function RibbonIntro() {
         return () => window.clearTimeout(timer);
     }, []);
 
-    // 인트로가 떠 있는 동안 페이지는 상자 뒤에 숨어 있다가, 뚜껑이 열리면 올라온다.
+    // 인트로가 떠 있는 동안 페이지는 트리 뒤에 숨어 있다가, 불이 켜지면 올라온다.
     useEffect(() => {
         const root = document.documentElement;
         if (!isActive) return;
@@ -145,7 +145,9 @@ export default function RibbonIntro() {
             }`}
         >
             <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col px-6 pt-10 pb-8">
-                <p className="t-caption text-body">선린인터넷고 크리스마스 이벤트</p>
+                <p className="t-caption text-white/70">
+                    선린인터넷고등학교 학생회
+                </p>
 
                 <div
                     className={`relative flex-1 origin-top transition-all duration-500 ${
@@ -154,11 +156,13 @@ export default function RibbonIntro() {
                             : "translate-y-0 scale-100 opacity-100"
                     }`}
                 >
-                    <GiftScene ribbon={pull} open={isReleased} />
+                    <TreeScene charge={pull} lit={isReleased} />
                 </div>
 
-                <h1 className="t-h3 text-center">선물 상자의 리본을 풀어 주세요</h1>
-                <p className="t-small mt-2 text-center text-body">
+                <h1 className="t-h3 text-center text-white">
+                    트리의 불을 켜 주세요
+                </h1>
+                <p className="t-small mt-2 text-center text-white/75">
                     {isReleased
                         ? "들어갑니다…"
                         : "손잡이를 오른쪽으로 밀면 시작합니다"}
@@ -168,7 +172,7 @@ export default function RibbonIntro() {
                     ref={trackRef}
                     role="slider"
                     tabIndex={0}
-                    aria-label="선물 상자 리본 풀기"
+                    aria-label="트리 불 켜기"
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(pull * 100)}
@@ -177,13 +181,13 @@ export default function RibbonIntro() {
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerUp}
                     onKeyDown={handleKeyDown}
-                    className="tds-focus relative mt-6 h-14 touch-none rounded-full bg-surface select-none"
+                    className="tds-focus relative mt-6 h-14 touch-none rounded-full bg-white/10 select-none"
                 >
-                    <span className="t-small absolute inset-0 flex items-center justify-center font-semibold text-body">
-                        밀어서 열기
+                    <span className="t-small absolute inset-0 flex items-center justify-center font-semibold text-white/80">
+                        밀어서 불 켜기
                     </span>
                     <div
-                        className={`absolute top-1 left-1 flex h-12 w-12 items-center justify-center rounded-full bg-action text-white shadow-[0_2px_6px_rgba(25,31,40,0.18)] ${
+                        className={`absolute top-1 left-1 flex h-12 w-12 items-center justify-center rounded-full bg-action text-action-ink shadow-[0_2px_10px_rgba(0,0,0,0.35)] ${
                             isReleased ? "" : "pulse-ring"
                         }`}
                         style={{
@@ -211,7 +215,7 @@ export default function RibbonIntro() {
                 <button
                     type="button"
                     onClick={finish}
-                    className="tds-focus t-small mx-auto mt-3 inline-flex min-h-11 items-center rounded-[6px] px-4 text-body underline underline-offset-4"
+                    className="tds-focus t-small mx-auto mt-3 inline-flex min-h-11 items-center rounded-[6px] px-4 text-white/70 underline underline-offset-4"
                 >
                     건너뛰기
                 </button>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { sans } from "./fonts";
+import { hand, sans } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export default function RootLayout({
     children,
 }: Readonly<{ children: ReactNode }>) {
     return (
-        <html lang="ko" className={sans.variable}>
+        <html lang="ko" className={`${sans.variable} ${hand.variable}`}>
             <body>
                 <div className="page-shell">{children}</div>
             </body>

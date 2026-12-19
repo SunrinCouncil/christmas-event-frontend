@@ -80,13 +80,6 @@ async function HomeContent({ searchParams }: HomeProps) {
                         className="mx-auto block h-[clamp(78px,14dvh,165px)] w-auto"
                     />
                 </h1>
-                <p
-                    className="t-body rise mt-1 text-white/80"
-                    style={{ animationDelay: "180ms" }}
-                >
-                    1·2학년 1인 1회. 칭찬 인증서에 선생님 싸인을 받아 사진으로
-                    올려 주세요.
-                </p>
 
                 <div
                     className="rise mt-3 rounded-[10px] bg-surface px-5 py-2.5"

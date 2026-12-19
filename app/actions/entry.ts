@@ -29,6 +29,18 @@ export async function submitEntry(formData: FormData): Promise<SubmitEntryResult
         return { error: "로그인이 만료됐습니다. 다시 로그인해 주세요." };
     }
 
+    // 이미 응모한 계정이 사진 업로드를 반복해 저장소를 채우지 못하게 먼저 막는다.
+    const { data: existing, error: existingError } = await supabase.rpc(
+        "get_my_entry",
+    );
+    if (existingError) {
+        console.error("기존 응모 조회 실패:", existingError.message);
+        return { error: "응모 정보를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+    }
+    if (existing && existing.length > 0) {
+        return { error: "이미 응모했습니다." };
+    }
+
     const teacherName = String(formData.get("teacherName") ?? "").trim();
     const photo = formData.get("photo");
 

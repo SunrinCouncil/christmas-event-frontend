@@ -84,8 +84,8 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             }
 
             const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-            camera.position.set(0, 0.6, 5.1);
-            camera.lookAt(0, 0.02, 0);
+            camera.position.set(0, 0.55, 6.1);
+            camera.lookAt(0, -0.2, 0);
 
             scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x2a3a6b, 0.9));
 
@@ -280,9 +280,10 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
 
                 const aspect = clientWidth / clientHeight;
                 camera.aspect = aspect;
+                // 세로가 긴 화면에서는 폭에 맞춰, 가로가 긴 화면에서는 높이에 맞춰 트리 전체가 들어오게 한다.
                 camera.position.z = Math.max(
-                    5.1,
-                    1.35 / (Math.tan(Math.PI / 12) * aspect),
+                    6.1,
+                    1.45 / (Math.tan(Math.PI / 12) * aspect),
                 );
                 camera.updateProjectionMatrix();
             };
@@ -303,7 +304,8 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
 
                 tree.rotation.z = Math.sin(elapsed * 0.8) * 0.012;
                 tree.position.y = Math.sin(elapsed * 0.9) * 0.02;
-                star.rotation.y = elapsed * 0.9;
+                // 별이 정면을 유지하도록 좌우로만 살짝 흔든다
+                star.rotation.y = Math.sin(elapsed * 1.3) * 0.3;
                 star.position.y = 0.86 + Math.sin(elapsed * 1.6) * 0.025;
 
                 for (let i = 0; i < ledMaterials.length; i += 1) {

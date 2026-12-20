@@ -32,7 +32,6 @@ app/
   auth/callback/route.ts   OAuth 콜백 (코드 교환 + 도메인 검사)
 components/
   EntryForm.tsx     'use client'. 인증서 사진 + 선생님 성함 + 경고 동의 → 서버 액션 submitEntry 호출
-  ReceiptUpload.tsx 'use client'. 당첨 화면의 수령 인증 사진 미리보기(저장 안 함)
   LoginButton.tsx   'use client'. Google OAuth 시작
   TreeScene.tsx     'use client'. three.js 눈 쌓인 트리 (charge/lit props)
   RibbonIntro.tsx   'use client'. 응모 직후 1회: 스와이프로 트리 불 켜기 오버레이
@@ -81,7 +80,7 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
           └─ rpc("get_my_christmas_prize")
                ├─ 오류 → "상품 결과를 불러오지 못했습니다"
                ├─ null → ResultReveal(두근두근) → "아쉽네요!" (트리)
-               └─ 상품명 → ResultReveal(두근두근) → "축하합니다!" + 색종이 + 당첨 상품 + ReceiptUpload
+               └─ 상품명 → ResultReveal(두근두근) → "축하합니다!" + 색종이 + 당첨 상품(사진·이름)
 ```
 
 응모 폼·결과 화면 모두 `Shell`(최대 430px, 좌우 24px) 안에 있고, 로그아웃 버튼은 `signOut` 서버 액션 → `supabase.auth.signOut()` → `/`로 리다이렉트.
@@ -121,11 +120,6 @@ supabase/2026-12-19-entry.sql   응모용 버킷/테이블/RPC/권한 SQL
   5. 성공 시 클라이언트가 `sessionStorage["christmas-intro-pending"]="1"`, `intro-active` 클래스, `router.refresh()`
 - 사진은 Supabase Storage가 아니라 이미지 API에 저장되고, `entries.photo_path`에는 이미지 id가 들어간다.
 - 버튼: 제출 중 스피너, 실패 시 한국어 오류.
-
-### ReceiptUpload (당첨 화면)
-- 사진 선택 → `URL.createObjectURL` 미리보기만. **저장하지 않음** (`shortcut:` 주석).
-- 이전/언마운트 시 revokeObjectURL.
-- "인증 사진 올리기"를 누르면 "지금은 사진을 기기에만 띄워 봅니다" 안내.
 
 ### LoginButton
 - `signInWithOAuth({ provider: "google", queryParams: { hd: SCHOOL_DOMAIN, prompt: "select_account" }, redirectTo: `${origin}/auth/callback` })`.

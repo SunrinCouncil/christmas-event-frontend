@@ -22,8 +22,8 @@
     --color-weak-fg: #8a5a00;
     --color-danger: #d92d45;
     --color-gold: #ffc63d;
-    --font-sans: var(--font-noto), "Pretendard Variable", Pretendard, system-ui,
-        sans-serif;
+    --font-sans: var(--font-hand), var(--font-noto), "Pretendard Variable",
+        Pretendard, system-ui, sans-serif;
 }
 
 @layer base {

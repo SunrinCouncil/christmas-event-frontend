@@ -233,23 +233,30 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             starShape.closePath();
 
             const starMat = new THREE.MeshStandardMaterial({
-                color: GOLD,
+                // 처음에는 꺼진 별처럼 어둡게 두고, 스와이프/불 켜짐에 따라 금색으로 밝힌다.
+                color: 0x4b4426,
                 emissive: 0xffb300,
-                emissiveIntensity: 0.5,
-                roughness: 0.3,
-                metalness: 0.5,
+                emissiveIntensity: 0,
+                roughness: 0.45,
+                metalness: 0.3,
             });
-            const star = new THREE.Mesh(
-                new THREE.ExtrudeGeometry(starShape, {
-                    depth: 0.07,
-                    bevelEnabled: true,
-                    bevelThickness: 0.02,
-                    bevelSize: 0.02,
-                    bevelSegments: 2,
-                }),
-                starMat,
-            );
-            star.position.set(0, 0.86, -0.035);
+            // 십자로 교차한 두 장을 겹쳐 어느 각도에서도 별 모양이 보이게 하고,
+            // 트리와 같은 그룹에 두어 함께 돈다.
+            const starGeometry = new THREE.ExtrudeGeometry(starShape, {
+                depth: 0.06,
+                bevelEnabled: true,
+                bevelThickness: 0.015,
+                bevelSize: 0.015,
+                bevelSegments: 2,
+            });
+            const star = new THREE.Group();
+            const starA = new THREE.Mesh(starGeometry, starMat);
+            starA.position.z = -0.03;
+            const starB = new THREE.Mesh(starGeometry, starMat);
+            starB.rotation.y = Math.PI / 2;
+            starB.position.z = -0.03;
+            star.add(starA, starB);
+            star.position.set(0, 0.86, 0);
             tree.add(star);
 
             tree.rotation.x = -0.04;
@@ -299,6 +306,9 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             observer = new ResizeObserver(resize);
             observer.observe(host);
 
+            const starDim = new THREE.Color(0x4b4426);
+            const starBright = new THREE.Color(GOLD);
+
             const still = window.matchMedia(
                 "(prefers-reduced-motion: reduce)",
             ).matches;
@@ -320,9 +330,11 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 tree.rotation.z = isLit ? Math.sin(elapsed * 0.8) * 0.015 : 0;
                 tree.position.y = Math.sin(elapsed * 0.9) * 0.02;
 
-                // 별은 트리가 돌아도 정면을 유지한다
-                star.rotation.y = -spin + Math.sin(elapsed * 1.3) * 0.25;
-                star.position.y = 0.86 + Math.sin(elapsed * 1.6) * 0.025;
+                // 별은 트리와 함께 돌고, 불이 켜지면 살짝 커졌다 작아진다
+                star.rotation.y = Math.sin(elapsed * 1.1) * 0.12;
+                star.scale.setScalar(
+                    isLit ? 1 + Math.sin(elapsed * 2.2) * 0.05 : 1,
+                );
 
                 for (let i = 0; i < ledMaterials.length; i += 1) {
                     const order = i / ledMaterials.length;
@@ -337,9 +349,14 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                     : pull * 2.2;
                 glowLight.intensity += (glow - glowLight.intensity) * 0.12;
 
+                // 별: 처음에는 꺼진 색, 스와이프 끝부분에서 금색으로 켜진다
+                const starLevel = isLit
+                    ? 1
+                    : Math.max(0, Math.min(1, (pull - 0.8) * 5));
+                starMat.color.copy(starDim).lerp(starBright, starLevel);
                 starMat.emissiveIntensity = isLit
                     ? 1.8 + Math.sin(elapsed * 2.4) * 0.4
-                    : Math.max(0, (pull - 0.9) * 10) * 1.1;
+                    : starLevel * 1.4;
 
                 const drops = snowGeometry.attributes
                     .position as THREE.BufferAttribute;
@@ -360,6 +377,7 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                         material.emissiveIntensity = 3.2;
                     }
                     starMat.emissiveIntensity = 1.8;
+                    starMat.color.copy(starBright);
                     glowLight.intensity = 2.2;
                 }
                 renderer.render(scene, camera);

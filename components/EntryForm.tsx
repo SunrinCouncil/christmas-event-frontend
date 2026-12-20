@@ -8,6 +8,7 @@ const WARNING =
     "인증 사진이 잘못된 경우 당첨돼도 상품이 지급되지 않을 수 있습니다.";
 
 // 인증서 사진 + 선생님 성함을 서버 액션으로 보내 이미지 API 업로드 + 응모 등록을 처리한다.
+// 한 화면에 다 들어오도록 토스처럼 요소를 압축했다(작은 썸네일, 경고·동의 한 박스, 하단 버튼).
 export default function EntryForm() {
     const router = useRouter();
     const fileRef = useRef<HTMLInputElement>(null);
@@ -105,39 +106,32 @@ export default function EntryForm() {
     return (
         <form
             onSubmit={handleSubmit}
-            className="mt-4 flex flex-col rounded-[16px] bg-surface p-5 text-fg"
+            className="mt-3 flex flex-1 flex-col rounded-[16px] bg-surface p-4 text-fg"
         >
-            <h2
-                className="t-body rise font-semibold text-fg"
-                style={{ animationDelay: "40ms" }}
-            >
-                칭찬 인증서
-            </h2>
-            <p
-                className="t-small rise mt-1 text-body"
-                style={{ animationDelay: "90ms" }}
-            >
-                선생님 싸인이 보이게 사진을 찍어 올려 주세요.
-            </p>
-
             <label
-                className="tds-focus rise mt-3 flex cursor-pointer flex-col items-center justify-center rounded-[14px] border border-line bg-surface px-4 py-4 text-center transition-[background-color,transform] duration-150 hover:bg-[#eceff2] active:scale-[0.985]"
-                style={{ animationDelay: "140ms" }}
+                className="tds-focus rise flex cursor-pointer items-center gap-3 rounded-[12px] border border-line bg-white p-2.5 transition-[background-color,transform] duration-150 hover:bg-[#f4f7ff] active:scale-[0.99]"
+                style={{ animationDelay: "60ms" }}
             >
-                {previewUrl && (
+                {previewUrl ? (
                     // blob URL은 next/image 최적화 대상이 아니다.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                         src={previewUrl}
                         alt="선택한 칭찬 인증서 미리보기"
-                        className="rise mb-3 max-h-56 w-full rounded-[10px] border border-line bg-white object-contain"
+                        className="h-16 w-16 shrink-0 rounded-[8px] border border-line object-cover"
                     />
+                ) : (
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-line bg-surface text-[1.5rem] text-body">
+                        +
+                    </span>
                 )}
-                <span className="t-small font-semibold text-fg">
-                    {fileName ? "다른 사진으로 바꾸기" : "사진 찍기 · 앨범에서 선택"}
-                </span>
-                <span className="t-caption mt-1 break-all text-body">
-                    {fileName ?? "JPG, PNG · 8MB 이하"}
+                <span className="min-w-0 flex-1">
+                    <span className="t-small block font-semibold text-fg">
+                        {fileName ? "다른 사진으로 바꾸기" : "사진 찍기 · 앨범에서 선택"}
+                    </span>
+                    <span className="t-caption mt-0.5 block truncate text-body">
+                        {fileName ?? "칭찬 인증서 · JPG/PNG · 8MB 이하"}
+                    </span>
                 </span>
                 <input
                     ref={fileRef}
@@ -153,8 +147,8 @@ export default function EntryForm() {
 
             <label
                 htmlFor="teacher-name"
-                className="t-small rise mt-5 font-semibold text-fg"
-                style={{ animationDelay: "190ms" }}
+                className="t-small rise mt-3 font-semibold text-fg"
+                style={{ animationDelay: "120ms" }}
             >
                 싸인해 주신 선생님 성함
             </label>
@@ -164,32 +158,30 @@ export default function EntryForm() {
                 onChange={(event) => setTeacherName(event.target.value)}
                 placeholder="예) 김선린"
                 autoComplete="off"
-                className="tds-focus t-body rise mt-2 w-full rounded-[10px] border border-line px-4 py-3 text-fg transition-colors placeholder:text-muted focus:border-[#f66570]"
-                style={{ animationDelay: "230ms" }}
+                className="tds-focus t-body rise mt-1.5 w-full rounded-[10px] border border-line bg-white px-3.5 py-2.5 text-fg transition-colors placeholder:text-muted focus:border-[#f66570]"
+                style={{ animationDelay: "160ms" }}
             />
 
             <div
-                className="rise mt-5 rounded-[6px] bg-[#fff4f4] px-4 py-3"
-                style={{ animationDelay: "280ms" }}
+                className="rise mt-3 rounded-[10px] bg-[#fff4f4] px-3.5 py-2.5"
+                style={{ animationDelay: "220ms" }}
             >
-                <p className="t-small leading-relaxed text-danger">{WARNING}</p>
+                <p className="t-caption leading-relaxed text-danger">{WARNING}</p>
+                <label className="mt-1.5 flex cursor-pointer items-center gap-2">
+                    <input
+                        type="checkbox"
+                        checked={agreed}
+                        onChange={(event) => setAgreed(event.target.checked)}
+                        className="tds-focus h-5 w-5 shrink-0 accent-[#d22030]"
+                    />
+                    <span className="t-small text-fg">
+                        위 안내를 확인했습니다.
+                    </span>
+                </label>
             </div>
 
-            <label
-                className="rise mt-4 flex cursor-pointer items-start gap-3"
-                style={{ animationDelay: "320ms" }}
-            >
-                <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(event) => setAgreed(event.target.checked)}
-                    className="tds-focus mt-0.5 h-5 w-5 shrink-0 accent-[#d22030]"
-                />
-                <span className="t-small text-fg">위 안내를 확인했습니다.</span>
-            </label>
-
             {error ? (
-                <p role="alert" className="t-small rise mt-4 text-danger">
+                <p role="alert" className="t-small rise mt-2 text-danger">
                     {error}
                 </p>
             ) : null}
@@ -197,8 +189,8 @@ export default function EntryForm() {
             <button
                 type="submit"
                 disabled={isSubmitting}
-                className="tds-focus t-body rise mt-6 flex w-full items-center justify-center gap-2 rounded-[16px] bg-action px-5 font-bold text-action-ink transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-60"
-                style={{ height: 56, animationDelay: "370ms" }}
+                className="tds-focus t-body rise mt-auto flex w-full items-center justify-center gap-2 rounded-[16px] bg-action px-5 font-bold text-action-ink transition-[transform,background-color] duration-150 hover:bg-action-hover active:scale-[0.96] disabled:opacity-60"
+                style={{ height: 52, animationDelay: "280ms" }}
             >
                 {isSubmitting ? (
                     <>

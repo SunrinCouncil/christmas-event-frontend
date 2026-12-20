@@ -198,13 +198,13 @@ async function EntryStatus({ email }: { email?: string }) {
         }
 
         return (
-            <Shell tree="unlit">
-                <h1 className="t-h3 rise mt-4 text-white">
+            <Shell>
+                <h1 className="t-h3 rise mt-3 text-white">
                     칭찬 인증서로 응모하기
                 </h1>
                 <p
-                    className="t-small rise mt-2 break-words text-white/70"
-                    style={{ animationDelay: "80ms" }}
+                    className="t-caption rise mt-1 break-words text-white/70"
+                    style={{ animationDelay: "60ms" }}
                 >
                     {email}
                 </p>
@@ -276,7 +276,7 @@ async function EntryStatus({ email }: { email?: string }) {
             <Shell>
                 <ResultReveal>
                     <div className="flex flex-1 flex-col items-center pt-2 text-center">
-                        <div className="h-[150px] w-full">
+                        <div className="h-[clamp(110px,18dvh,160px)] w-full">
                             <TreeScene lit />
                         </div>
                         <h1 className="t-h2 pop mt-2 text-white">아쉽네요!</h1>
@@ -333,7 +333,7 @@ async function EntryStatus({ email }: { email?: string }) {
                             />
                         ))}
                     </div>
-                    <div className="h-[150px] w-full">
+                    <div className="h-[clamp(110px,18dvh,160px)] w-full">
                         <TreeScene lit />
                     </div>
                     <h1 className="t-h1 pop mt-2 text-white">축하합니다!</h1>
@@ -374,23 +374,12 @@ async function EntryStatus({ email }: { email?: string }) {
     );
 }
 
-function Shell({
-    children,
-    tree,
-}: {
-    children: ReactNode;
-    tree?: "unlit" | "lit";
-}) {
+function Shell({ children }: { children: ReactNode }) {
     return (
         <main className="mx-auto flex min-h-dvh w-full max-w-[430px] flex-col px-6 pt-6 pb-4">
             <p className="t-caption text-white/70">
                 선린인터넷고등학교 학생회
             </p>
-            {tree ? (
-                <div className="mt-2 h-[150px] shrink-0">
-                    <TreeScene lit={tree === "lit"} />
-                </div>
-            ) : null}
             {children}
         </main>
     );

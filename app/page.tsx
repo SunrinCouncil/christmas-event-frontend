@@ -218,18 +218,30 @@ async function EntryStatus({ email }: { email?: string }) {
         return (
             <>
                 <RibbonIntro />
-                <Shell tree="lit">
-                    <h1 className="t-h3 pop mt-4 text-white">
-                        응모가 완료되었습니다.
-                    </h1>
-                    <p className="t-small mt-2 break-words text-white/80">
-                        {email} · {entry.teacher_name} 선생님
-                    </p>
-                    <p className="t-small mt-4 text-white/80">
-                        당첨 발표는 {REVEAL_DAY_LABEL}입니다. 그날 다시 접속해
-                        확인해 주세요.
-                    </p>
-                    <SignOutButton />
+                <Shell>
+                    <div className="flex flex-1 flex-col items-center justify-center pb-8 text-center">
+                        <div className="h-[clamp(180px,30dvh,300px)] w-full">
+                            <TreeScene lit />
+                        </div>
+                        <h1 className="t-h1 pop mt-2 text-white">
+                            응모가 완료되었습니다.
+                        </h1>
+                        <p
+                            className="t-body rise mt-2 break-words text-white/85"
+                            style={{ animationDelay: "140ms" }}
+                        >
+                            {email} · {entry.teacher_name} 선생님
+                        </p>
+                        <p
+                            className="t-body rise mt-4 text-white/80"
+                            style={{ animationDelay: "220ms" }}
+                        >
+                            당첨 발표는 {REVEAL_DAY_LABEL}입니다.
+                            <br />
+                            그날 다시 접속해 확인해 주세요.
+                        </p>
+                    </div>
+                    <SignOutButton center />
                 </Shell>
             </>
         );

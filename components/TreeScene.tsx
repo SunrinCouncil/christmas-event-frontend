@@ -220,8 +220,8 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             // 꼭대기 별
             const starShape = new THREE.Shape();
             const spikes = 5;
-            const outer = 0.2;
-            const inner = 0.085;
+            const outer = 0.27;
+            const inner = 0.115;
             for (let i = 0; i < spikes * 2; i += 1) {
                 const radius = i % 2 === 0 ? outer : inner;
                 // y축이 위쪽이므로 +90°에서 시작해야 꼭짓점 하나가 위를 향한다
@@ -241,23 +241,17 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 roughness: 0.45,
                 metalness: 0.3,
             });
-            // 십자로 교차한 두 장을 겹쳐 어느 각도에서도 별 모양이 보이게 하고,
-            // 트리와 같은 그룹에 두어 함께 돈다.
+            // 베벨을 크게 준 단일 3D 별: 어느 각도에서도 깔끔한 별 모양이 유지된다.
             const starGeometry = new THREE.ExtrudeGeometry(starShape, {
-                depth: 0.06,
+                depth: 0.08,
                 bevelEnabled: true,
-                bevelThickness: 0.015,
-                bevelSize: 0.015,
-                bevelSegments: 2,
+                bevelThickness: 0.07,
+                bevelSize: 0.06,
+                bevelSegments: 3,
+                curveSegments: 4,
             });
-            const star = new THREE.Group();
-            const starA = new THREE.Mesh(starGeometry, starMat);
-            starA.position.z = -0.03;
-            const starB = new THREE.Mesh(starGeometry, starMat);
-            starB.rotation.y = Math.PI / 2;
-            starB.position.z = -0.03;
-            star.add(starA, starB);
-            star.position.set(0, 0.86, 0);
+            const star = new THREE.Mesh(starGeometry, starMat);
+            star.position.set(0, 0.88, -0.08);
             tree.add(star);
 
             tree.rotation.x = -0.04;
@@ -342,7 +336,7 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                     const level = isLit
                         ? 1.0 + Math.sin(elapsed * 3.4 + i * 1.7) * 0.4
                         : Math.max(0, Math.min(1, (pull - order * 0.85) * 4));
-                    ledMaterials[i].emissiveIntensity = 0.08 + level * 3.2;
+                    ledMaterials[i].emissiveIntensity = 0.08 + level * 2.2;
                 }
 
                 const glow = isLit
@@ -373,7 +367,7 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 tree.rotation.z = 0;
                 if (litRef.current) {
                     for (const material of ledMaterials) {
-                        material.emissiveIntensity = 3.2;
+                        material.emissiveIntensity = 2.2;
                     }
                     starMat.emissiveIntensity = 1.8;
                     starMat.color.copy(starBright);

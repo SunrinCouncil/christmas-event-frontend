@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { SCHOOL_DOMAIN, type LoginError } from "@/utils/event";
 import { createClient } from "@/utils/supabase/server";
@@ -14,14 +15,33 @@ function resolveNextUrl(requestUrl: URL, rawNext: string | null) {
         : new URL("/", requestUrl.origin);
 }
 
+// redirectTo를 쿼리 없는 /auth/callback으로 유지하기 위해(허용 목록 매칭),
+// 돌아갈 경로는 로그인 시작 때 심어 둔 login_next 쿠키에서 읽는다.
 export async function GET(request: Request) {
     const requestUrl = new URL(request.url);
     const { searchParams } = requestUrl;
-    const home = resolveNextUrl(requestUrl, searchParams.get("next"));
+
+    const cookieStore = await cookies();
+    const rawNext = cookieStore.get("login_next")?.value ?? null;
+    let nextPath: string | null = null;
+    if (rawNext) {
+        try {
+            nextPath = decodeURIComponent(rawNext);
+        } catch {
+            nextPath = null;
+        }
+    }
+
+    const home = resolveNextUrl(requestUrl, nextPath);
+
+    const finish = (response: NextResponse) => {
+        response.cookies.set("login_next", "", { path: "/", maxAge: 0 });
+        return response;
+    };
 
     const redirectWithError = (error: LoginError) => {
         home.searchParams.set("error", error);
-        return NextResponse.redirect(home);
+        return finish(NextResponse.redirect(home));
     };
 
     if (searchParams.has("error")) {
@@ -52,5 +72,5 @@ export async function GET(request: Request) {
         return redirectWithError("invalid_domain");
     }
 
-    return NextResponse.redirect(home);
+    return finish(NextResponse.redirect(home));
 }

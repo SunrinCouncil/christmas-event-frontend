@@ -17,14 +17,19 @@ export default function LoginButton({
         setIsLoading(true);
 
         try {
-            const callbackUrl = new URL("/auth/callback", window.location.origin);
-            callbackUrl.searchParams.set("next", nextPath);
+            // redirectTo는 쿼리 없는 경로여야 Supabase Redirect URL 허용 목록과 맞는다.
+            // 돌아갈 경로는 콜백이 읽을 쿠키로 넘긴다.
+            if (nextPath !== "/") {
+                document.cookie = `login_next=${encodeURIComponent(nextPath)}; path=/; max-age=600; samesite=lax`;
+            } else {
+                document.cookie = "login_next=; path=/; max-age=0";
+            }
 
             const { error } = await createClient().auth.signInWithOAuth({
                 provider: "google",
                 options: {
                     queryParams: { hd: SCHOOL_DOMAIN, prompt: "select_account" },
-                    redirectTo: callbackUrl.toString(),
+                    redirectTo: `${window.location.origin}/auth/callback`,
                 },
             });
 

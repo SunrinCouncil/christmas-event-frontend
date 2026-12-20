@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { submitEntry } from "@/app/actions/entry";
 
@@ -11,11 +11,39 @@ const WARNING =
 export default function EntryForm() {
     const router = useRouter();
     const fileRef = useRef<HTMLInputElement>(null);
+    const previewUrlRef = useRef<string | null>(null);
     const [fileName, setFileName] = useState<string | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [teacherName, setTeacherName] = useState("");
     const [agreed, setAgreed] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    // 선택을 반복해도 이전 blob URL이 남지 않게 한다.
+    useEffect(
+        () => () => {
+            if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+        },
+        [],
+    );
+
+    const handleFileChange = (file: File | undefined) => {
+        if (previewUrlRef.current) {
+            URL.revokeObjectURL(previewUrlRef.current);
+            previewUrlRef.current = null;
+        }
+
+        if (!file || !file.type.startsWith("image/")) {
+            setFileName(file?.name ?? null);
+            setPreviewUrl(null);
+            return;
+        }
+
+        const url = URL.createObjectURL(file);
+        previewUrlRef.current = url;
+        setFileName(file.name);
+        setPreviewUrl(url);
+    };
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -93,9 +121,18 @@ export default function EntryForm() {
             </p>
 
             <label
-                className="tds-focus rise mt-3 flex cursor-pointer flex-col items-center justify-center rounded-[14px] border border-line bg-surface px-4 py-6 text-center transition-[background-color,transform] duration-150 hover:bg-[#eceff2] active:scale-[0.985]"
+                className="tds-focus rise mt-3 flex cursor-pointer flex-col items-center justify-center rounded-[14px] border border-line bg-surface px-4 py-4 text-center transition-[background-color,transform] duration-150 hover:bg-[#eceff2] active:scale-[0.985]"
                 style={{ animationDelay: "140ms" }}
             >
+                {previewUrl && (
+                    // blob URL은 next/image 최적화 대상이 아니다.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        src={previewUrl}
+                        alt="선택한 칭찬 인증서 미리보기"
+                        className="rise mb-3 max-h-56 w-full rounded-[10px] border border-line bg-white object-contain"
+                    />
+                )}
                 <span className="t-small font-semibold text-fg">
                     {fileName ? "다른 사진으로 바꾸기" : "사진 찍기 · 앨범에서 선택"}
                 </span>
@@ -109,7 +146,7 @@ export default function EntryForm() {
                     capture="environment"
                     className="sr-only"
                     onChange={(event) =>
-                        setFileName(event.target.files?.[0]?.name ?? null)
+                        handleFileChange(event.target.files?.[0])
                     }
                 />
             </label>

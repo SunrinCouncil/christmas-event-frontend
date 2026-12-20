@@ -224,7 +224,8 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             const inner = 0.085;
             for (let i = 0; i < spikes * 2; i += 1) {
                 const radius = i % 2 === 0 ? outer : inner;
-                const angle = (i / (spikes * 2)) * Math.PI * 2 - Math.PI / 2;
+                // y축이 위쪽이므로 +90°에서 시작해야 꼭짓점 하나가 위를 향한다
+                const angle = (i / (spikes * 2)) * Math.PI * 2 + Math.PI / 2;
                 const x = Math.cos(angle) * radius;
                 const y = Math.sin(angle) * radius;
                 if (i === 0) starShape.moveTo(x, y);

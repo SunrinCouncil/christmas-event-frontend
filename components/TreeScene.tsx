@@ -184,9 +184,30 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 tree.add(snowCap);
             }
 
+            // 전구 후광 텍스처 (방사형 그라데이션)
+            const glowCanvas = document.createElement("canvas");
+            glowCanvas.width = 64;
+            glowCanvas.height = 64;
+            const glowCtx = glowCanvas.getContext("2d");
+            if (glowCtx) {
+                const gradient = glowCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+                gradient.addColorStop(0, "rgba(255, 224, 150, 1)");
+                gradient.addColorStop(0.35, "rgba(255, 190, 80, 0.55)");
+                gradient.addColorStop(1, "rgba(255, 170, 40, 0)");
+                glowCtx.fillStyle = gradient;
+                glowCtx.fillRect(0, 0, 64, 64);
+            }
+            const glowMat = new THREE.SpriteMaterial({
+                map: new THREE.CanvasTexture(glowCanvas),
+                blending: THREE.AdditiveBlending,
+                transparent: true,
+                depthWrite: false,
+            });
+
             // 전구: 스와이프한 만큼 아래층에서 위층으로 차례로 켜진다
-            const ledGeometry = new THREE.SphereGeometry(0.06, 14, 12);
+            const ledGeometry = new THREE.SphereGeometry(0.065, 14, 12);
             const ledMaterials: THREE.MeshStandardMaterial[] = [];
+            const ledSprites: THREE.Sprite[] = [];
             const ledsPerTier = 5;
             const ledCount = ledsPerTier * tierSpecs.length;
             for (let i = 0; i < ledCount; i += 1) {
@@ -196,9 +217,10 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 const angle = (inTier / ledsPerTier) * Math.PI * 2 + tierIndex * 0.7;
                 const ring = 0.72 + ((inTier * 17 + tierIndex * 11) % 20) / 100;
                 const material = new THREE.MeshStandardMaterial({
-                    color: 0xfff2c2,
+                    // 꺼진 전구는 어둡게 보이고, 켜지면 밝은 노란색으로 변한다
+                    color: 0x55523f,
                     emissive: 0xffb300,
-                    emissiveIntensity: 0.1,
+                    emissiveIntensity: 0,
                     roughness: 0.4,
                 });
                 ledMaterials.push(material);
@@ -209,11 +231,15 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                     tier.y - tier.height * 0.08,
                     Math.sin(angle) * tier.radius * ring,
                 );
+                const sprite = new THREE.Sprite(glowMat);
+                sprite.scale.setScalar(0);
+                led.add(sprite);
+                ledSprites.push(sprite);
                 tree.add(led);
             }
 
             // 전구가 켜질수록 트리 주변을 밝히는 따뜻한 점광
-            const glowLight = new THREE.PointLight(0xffc86b, 0, 4.5, 1.6);
+            const glowLight = new THREE.PointLight(0xffc86b, 0, 5, 1.5);
             glowLight.position.set(0, 0.1, 1.1);
             scene.add(glowLight);
 
@@ -303,6 +329,8 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
 
             const starDim = new THREE.Color(0x4b4426);
             const starBright = new THREE.Color(GOLD);
+            const ledDim = new THREE.Color(0x55523f);
+            const ledBright = new THREE.Color(0xfff3c4);
 
             const still = window.matchMedia(
                 "(prefers-reduced-motion: reduce)",
@@ -333,15 +361,18 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
 
                 for (let i = 0; i < ledMaterials.length; i += 1) {
                     const order = i / ledMaterials.length;
-                    const level = isLit
-                        ? 1.0 + Math.sin(elapsed * 3.4 + i * 1.7) * 0.4
+                    const raw = isLit
+                        ? 0.95 + Math.sin(elapsed * 3.4 + i * 1.7) * 0.3
                         : Math.max(0, Math.min(1, (pull - order * 0.85) * 4));
-                    ledMaterials[i].emissiveIntensity = 0.08 + level * 2.2;
+                    const level = Math.min(1, raw);
+                    ledMaterials[i].color.copy(ledDim).lerp(ledBright, level);
+                    ledMaterials[i].emissiveIntensity = level * 2.8;
+                    ledSprites[i].scale.setScalar(level * 0.27);
                 }
 
                 const glow = isLit
-                    ? 2.2 + Math.sin(elapsed * 2.2) * 0.35
-                    : pull * 2.2;
+                    ? 3.6 + Math.sin(elapsed * 2.2) * 0.5
+                    : pull * 3.6;
                 glowLight.intensity += (glow - glowLight.intensity) * 0.12;
 
                 // 별: 스와이프 시작부터 끝까지 서서히 금색으로 밝아진다
@@ -366,12 +397,14 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
             if (still) {
                 tree.rotation.z = 0;
                 if (litRef.current) {
-                    for (const material of ledMaterials) {
-                        material.emissiveIntensity = 2.2;
-                    }
+                    ledMaterials.forEach((material, index) => {
+                        material.color.copy(ledBright);
+                        material.emissiveIntensity = 2.6;
+                        ledSprites[index].scale.setScalar(0.27);
+                    });
                     starMat.emissiveIntensity = 1.8;
                     starMat.color.copy(starBright);
-                    glowLight.intensity = 2.2;
+                    glowLight.intensity = 3.6;
                 }
                 renderer.render(scene, camera);
             } else {

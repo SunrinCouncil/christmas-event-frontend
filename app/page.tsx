@@ -65,7 +65,7 @@ async function HomeContent({ searchParams }: HomeProps) {
         return (
             <Shell>
                 <div
-                    className="rise mt-2 h-[clamp(96px,15dvh,200px)]"
+                    className="rise mt-2 h-[clamp(70px,12dvh,180px)]"
                     style={{ animationDelay: "40ms" }}
                 >
                     <TreeScene charge={0.7} />
@@ -77,7 +77,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                     <img
                         src="/title.svg"
                         alt="선린산타의 선물大작전"
-                        className="mx-auto block h-[clamp(78px,14dvh,165px)] w-auto"
+                        className="mx-auto block h-[clamp(64px,12dvh,150px)] w-auto"
                     />
                 </h1>
 
@@ -104,11 +104,18 @@ async function HomeContent({ searchParams }: HomeProps) {
                     {PRIZES.filter((prize) => prize.rank <= 3).map((prize) => (
                         <div
                             key={prize.rank}
-                            className="flex items-baseline gap-3 border-b border-white/15 py-1.5 last:border-b-0"
+                            className="flex items-center gap-3 border-b border-white/15 py-1.5 last:border-b-0"
                         >
                             <span className="t-small w-8 shrink-0 font-semibold text-gold">
                                 {prize.rank}등
                             </span>
+                            {/* 상품 사진은 정적 자산이라 next/image 최적화 없이 쓴다. */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={prize.image}
+                                alt=""
+                                className="h-8 w-8 shrink-0 rounded-[8px] bg-white object-contain"
+                            />
                             <span className="t-small text-white">
                                 {prize.name}
                             </span>
@@ -279,6 +286,15 @@ async function EntryStatus({ email }: { email?: string }) {
         );
     }
 
+    const prizeRank = Number.parseInt(
+        /^(\d+)\s*등/.exec(String(prizeName))?.[1] ?? "",
+        10,
+    );
+    const prizeImage =
+        prizeRank >= 1 && prizeRank <= PRIZES.length
+            ? `/prizes/${prizeRank}.jpg`
+            : null;
+
     return (
         <Shell>
             <ResultReveal>
@@ -319,7 +335,18 @@ async function EntryStatus({ email }: { email?: string }) {
                         style={{ animationDelay: "220ms" }}
                     >
                         <p className="t-caption text-body">당첨 상품</p>
-                        <p className="mt-1 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
+                        {prizeImage && (
+                            <>
+                                {/* 상품 사진은 정적 자산이라 next/image 최적화 없이 쓴다. */}
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img
+                                    src={prizeImage}
+                                    alt={String(prizeName)}
+                                    className="mx-auto mt-3 h-28 w-28 rounded-[10px] bg-white object-contain"
+                                />
+                            </>
+                        )}
+                        <p className="mt-2 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
                             {prizeName}
                         </p>
                     </div>

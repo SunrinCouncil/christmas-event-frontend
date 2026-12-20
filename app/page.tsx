@@ -20,6 +20,9 @@ import { createClient } from "@/utils/supabase/server";
 const ENTRY_PERIOD_LABEL = "12월 21일 ~ 12월 24일";
 const REVEAL_DAY_LABEL = "12월 28일";
 
+// 큰 사진 업로드를 포함한 서버 액션이 기본 실행 시간에 잘리지 않게 여유를 둔다.
+export const maxDuration = 30;
+
 const ALERT = "t-small mt-4 rounded-[6px] bg-[#ffeeee] px-4 py-3 text-danger";
 
 // 당첨 화면 색종이. 서버와 클라이언트가 같은 배치를 그리도록 고정된 계산만 쓴다.

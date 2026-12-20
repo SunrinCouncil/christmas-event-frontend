@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import EntryForm from "@/components/EntryForm";
 import TreeScene from "@/components/TreeScene";
 import LoginButton from "@/components/LoginButton";
-import ReceiptUpload from "@/components/ReceiptUpload";
 import ResultReveal from "@/components/ResultReveal";
 import RibbonIntro from "@/components/RibbonIntro";
 import {
@@ -349,13 +348,6 @@ async function EntryStatus({ email }: { email?: string }) {
                         <p className="mt-2 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
                             {prizeName}
                         </p>
-                    </div>
-
-                    <div
-                        className="rise w-full text-left"
-                        style={{ animationDelay: "300ms" }}
-                    >
-                        <ReceiptUpload />
                     </div>
 
                     <div className="mt-auto w-full pt-10">

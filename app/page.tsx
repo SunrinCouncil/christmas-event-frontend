@@ -67,7 +67,7 @@ async function HomeContent({ searchParams }: HomeProps) {
         return (
             <Shell>
                 <div
-                    className="rise mt-2 h-[clamp(70px,12dvh,180px)]"
+                    className="rise mt-2 h-[clamp(110px,15dvh,200px)]"
                     style={{ animationDelay: "40ms" }}
                 >
                     <TreeScene charge={0.7} />
@@ -79,7 +79,7 @@ async function HomeContent({ searchParams }: HomeProps) {
                     <img
                         src="/title.svg"
                         alt="선린산타의 선물大작전"
-                        className="mx-auto block h-[clamp(64px,12dvh,150px)] w-auto"
+                        className="mx-auto block h-[clamp(84px,13dvh,160px)] w-auto"
                     />
                 </h1>
 
@@ -360,7 +360,7 @@ async function EntryStatus({ email }: { email?: string }) {
                                 />
                             </>
                         )}
-                        <p className="mt-2 text-[1.375rem] leading-[1.36] font-semibold break-words text-fg">
+                        <p className="mt-2 text-[1.5rem] leading-[1.36] font-semibold break-words text-fg">
                             {prizeName}
                         </p>
                     </div>

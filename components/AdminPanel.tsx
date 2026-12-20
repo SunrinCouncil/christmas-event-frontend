@@ -134,7 +134,7 @@ export default function AdminPanel({
                 ).map(([label, value]) => (
                     <div key={label} className="rounded-[10px] bg-surface px-4 py-3">
                         <p className="t-caption text-body">{label}</p>
-                        <p className="mt-0.5 text-[1.375rem] font-semibold text-fg">
+                        <p className="mt-0.5 text-[1.5rem] font-semibold text-fg">
                             {value}
                         </p>
                     </div>

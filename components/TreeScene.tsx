@@ -349,14 +349,12 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                     : pull * 2.2;
                 glowLight.intensity += (glow - glowLight.intensity) * 0.12;
 
-                // 별: 처음에는 꺼진 색, 스와이프 끝부분에서 금색으로 켜진다
-                const starLevel = isLit
-                    ? 1
-                    : Math.max(0, Math.min(1, (pull - 0.8) * 5));
+                // 별: 스와이프 시작부터 끝까지 서서히 금색으로 밝아진다
+                const starLevel = isLit ? 1 : Math.min(1, pull);
                 starMat.color.copy(starDim).lerp(starBright, starLevel);
                 starMat.emissiveIntensity = isLit
                     ? 1.8 + Math.sin(elapsed * 2.4) * 0.4
-                    : starLevel * 1.4;
+                    : starLevel * 1.6;
 
                 const drops = snowGeometry.attributes
                     .position as THREE.BufferAttribute;

@@ -184,19 +184,21 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 tree.add(snowCap);
             }
 
-            // 전구: 스와이프한 만큼 아래에서 위로 하나씩 켜진다
-            const ledGeometry = new THREE.SphereGeometry(0.045, 12, 10);
+            // 전구: 스와이프한 만큼 아래층에서 위층으로 차례로 켜진다
+            const ledGeometry = new THREE.SphereGeometry(0.06, 14, 12);
             const ledMaterials: THREE.MeshStandardMaterial[] = [];
-            const ledCount = 26;
+            const ledsPerTier = 5;
+            const ledCount = ledsPerTier * tierSpecs.length;
             for (let i = 0; i < ledCount; i += 1) {
-                const seed = (i * 37) % 100;
-                const tier = tierSpecs[i % tierSpecs.length];
-                const angle = (seed / 100) * Math.PI * 2;
-                const ring = 0.62 + ((i * 13) % 30) / 100;
+                const tierIndex = Math.floor(i / ledsPerTier);
+                const tier = tierSpecs[tierIndex];
+                const inTier = i % ledsPerTier;
+                const angle = (inTier / ledsPerTier) * Math.PI * 2 + tierIndex * 0.7;
+                const ring = 0.72 + ((inTier * 17 + tierIndex * 11) % 20) / 100;
                 const material = new THREE.MeshStandardMaterial({
                     color: 0xfff2c2,
                     emissive: 0xffb300,
-                    emissiveIntensity: 0.12,
+                    emissiveIntensity: 0.1,
                     roughness: 0.4,
                 });
                 ledMaterials.push(material);
@@ -204,11 +206,16 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 const led = new THREE.Mesh(ledGeometry, material);
                 led.position.set(
                     Math.cos(angle) * tier.radius * ring,
-                    tier.y - tier.height * 0.12,
+                    tier.y - tier.height * 0.08,
                     Math.sin(angle) * tier.radius * ring,
                 );
                 tree.add(led);
             }
+
+            // 전구가 켜질수록 트리 주변을 밝히는 따뜻한 점광
+            const glowLight = new THREE.PointLight(0xffc86b, 0, 4.5, 1.6);
+            glowLight.position.set(0, 0.1, 1.1);
+            scene.add(glowLight);
 
             // 꼭대기 별
             const starShape = new THREE.Shape();
@@ -296,29 +303,43 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 "(prefers-reduced-motion: reduce)",
             ).matches;
             const clock = new THREE.Clock();
+            let spin = 0;
 
             const draw = () => {
                 const elapsed = clock.getElapsedTime();
                 const pull = Math.min(Math.max(chargeRef.current, 0), 1);
                 const isLit = litRef.current;
 
-                tree.rotation.z = Math.sin(elapsed * 0.8) * 0.012;
+                // 스와이프한 만큼 트리가 한 바퀴 돌고, 다 켜지면 계속 천천히 돈다.
+                if (isLit) {
+                    spin += 0.012;
+                } else {
+                    spin = pull * Math.PI * 2;
+                }
+                tree.rotation.y = spin;
+                tree.rotation.z = isLit ? Math.sin(elapsed * 0.8) * 0.015 : 0;
                 tree.position.y = Math.sin(elapsed * 0.9) * 0.02;
-                // 별이 정면을 유지하도록 좌우로만 살짝 흔든다
-                star.rotation.y = Math.sin(elapsed * 1.3) * 0.3;
+
+                // 별은 트리가 돌아도 정면을 유지한다
+                star.rotation.y = -spin + Math.sin(elapsed * 1.3) * 0.25;
                 star.position.y = 0.86 + Math.sin(elapsed * 1.6) * 0.025;
 
                 for (let i = 0; i < ledMaterials.length; i += 1) {
                     const order = i / ledMaterials.length;
                     const level = isLit
-                        ? 0.9 + Math.sin(elapsed * 3.2 + i * 1.7) * 0.35
-                        : Math.max(0, Math.min(1, (pull - order) * 3));
-                    ledMaterials[i].emissiveIntensity = 0.12 + level * 2.4;
+                        ? 1.0 + Math.sin(elapsed * 3.4 + i * 1.7) * 0.4
+                        : Math.max(0, Math.min(1, (pull - order * 0.85) * 4));
+                    ledMaterials[i].emissiveIntensity = 0.08 + level * 3.2;
                 }
 
+                const glow = isLit
+                    ? 2.2 + Math.sin(elapsed * 2.2) * 0.35
+                    : pull * 2.2;
+                glowLight.intensity += (glow - glowLight.intensity) * 0.12;
+
                 starMat.emissiveIntensity = isLit
-                    ? 1.5 + Math.sin(elapsed * 2.4) * 0.3
-                    : Math.max(0, (pull - 0.9) * 10) * 0.9;
+                    ? 1.8 + Math.sin(elapsed * 2.4) * 0.4
+                    : Math.max(0, (pull - 0.9) * 10) * 1.1;
 
                 const drops = snowGeometry.attributes
                     .position as THREE.BufferAttribute;
@@ -336,9 +357,10 @@ export default function TreeScene({ charge = 0, lit = false }: Props) {
                 tree.rotation.z = 0;
                 if (litRef.current) {
                     for (const material of ledMaterials) {
-                        material.emissiveIntensity = 2.4;
+                        material.emissiveIntensity = 3.2;
                     }
-                    starMat.emissiveIntensity = 1.5;
+                    starMat.emissiveIntensity = 1.8;
+                    glowLight.intensity = 2.2;
                 }
                 renderer.render(scene, camera);
             } else {

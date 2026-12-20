@@ -397,7 +397,7 @@ function SignOutButton({ center = false }: { center?: boolean }) {
         >
             <button
                 type="submit"
-                className="tds-focus t-small rounded-[6px] font-semibold text-white/70 underline underline-offset-4 transition-colors hover:text-white"
+                className="tds-focus t-small inline-flex min-h-11 items-center rounded-[6px] px-3 font-semibold text-white/70 underline underline-offset-4 transition-colors hover:text-white"
             >
                 로그아웃
             </button>

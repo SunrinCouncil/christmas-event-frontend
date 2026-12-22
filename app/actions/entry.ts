@@ -100,7 +100,7 @@ function rpcErrorToMessage(code: string | undefined, message: string): string {
     if (detail.includes("entry not found")) {
         return "기존 응모를 찾을 수 없습니다. 학생회에 알려 주세요.";
     }
-    return "응모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+    return `응모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요. (${code ?? "unknown"})`;
 }
 
 // 인증서 사진을 이미지 API에 올리고, 이미지 ID를 entries.photo_path에 저장한다.

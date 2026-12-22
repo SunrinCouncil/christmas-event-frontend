@@ -77,6 +77,11 @@ function rpcErrorToMessage(code: string | undefined, message: string): string {
     console.error("응모 저장 실패:", code, message);
 
     const detail = message.toLowerCase();
+    if (code === "PGRST202" || detail.includes("could not find the function")) {
+        return detail.includes("resubmit_entry")
+            ? "다시 제출 기능이 아직 준비되지 않았습니다. 관리자가 supabase/2026-12-22-resubmit.sql을 실행해야 합니다."
+            : "응모 기능 설정이 아직 완료되지 않았습니다. 학생회에 알려 주세요.";
+    }
     if (detail.includes("entry closed")) {
         return "응모 기간이 끝나 다시 제출할 수 없습니다.";
     }

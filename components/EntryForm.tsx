@@ -2,20 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { submitEntry } from "@/app/actions/entry";
+import { resubmitEntry, submitEntry } from "@/app/actions/entry";
 
 const WARNING =
     "인증 사진이 잘못된 경우 당첨돼도 상품이 지급되지 않을 수 있습니다.";
 
 // 인증서 사진 + 선생님 성함을 서버 액션으로 보내 이미지 API 업로드 + 응모 등록을 처리한다.
 // 한 화면에 다 들어오도록 토스처럼 요소를 압축했다(작은 썸네일, 경고·동의 한 박스, 하단 버튼).
-export default function EntryForm() {
+export default function EntryForm({
+    mode = "submit",
+    initialTeacherName = "",
+}: {
+    mode?: "submit" | "resubmit";
+    initialTeacherName?: string;
+}) {
+    const isResubmit = mode === "resubmit";
     const router = useRouter();
     const fileRef = useRef<HTMLInputElement>(null);
     const previewUrlRef = useRef<string | null>(null);
     const [fileName, setFileName] = useState<string | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const [teacherName, setTeacherName] = useState("");
+    const [teacherName, setTeacherName] = useState(initialTeacherName);
     const [agreed, setAgreed] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,25 +83,38 @@ export default function EntryForm() {
 
         // 서버 액션이 끝나면 Next가 자동으로 완료 화면을 그린다. 그때 RibbonIntro가
         // 인트로를 띄울 수 있게 미리 플래그만 세워 둔다. 페이지는 업로드하는 동안 그대로 보여준다.
-        sessionStorage.setItem("christmas-intro-pending", "1");
+        if (!isResubmit) {
+            sessionStorage.setItem("christmas-intro-pending", "1");
+        }
 
         try {
             const formData = new FormData();
             formData.set("photo", file);
             formData.set("teacherName", teacherName.trim());
 
-            const result = await submitEntry(formData);
+            const result = isResubmit
+                ? await resubmitEntry(formData)
+                : await submitEntry(formData);
 
             if (result.error) {
-                sessionStorage.removeItem("christmas-intro-pending");
+                if (!isResubmit) {
+                    sessionStorage.removeItem("christmas-intro-pending");
+                }
                 setError(result.error);
                 setIsSubmitting(false);
                 return;
             }
 
-            router.refresh();
+            if (isResubmit) {
+                router.push("/");
+                router.refresh();
+            } else {
+                router.refresh();
+            }
         } catch (submitError) {
-            sessionStorage.removeItem("christmas-intro-pending");
+            if (!isResubmit) {
+                sessionStorage.removeItem("christmas-intro-pending");
+            }
             console.error("응모 등록에 실패했습니다:", submitError);
             setError(
                 "응모를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요. 계속 실패하면 학생회에 알려 주세요.",
@@ -127,7 +147,11 @@ export default function EntryForm() {
                 )}
                 <span className="min-w-0 flex-1">
                     <span className="t-small block font-semibold text-fg">
-                        {fileName ? "다른 사진으로 바꾸기" : "사진 찍기 · 앨범에서 선택"}
+                        {fileName
+                            ? "다른 사진으로 바꾸기"
+                            : isResubmit
+                              ? "새 사진 찍기 · 앨범에서 선택"
+                              : "사진 찍기 · 앨범에서 선택"}
                     </span>
                     <span className="t-caption mt-0.5 block truncate text-body">
                         {fileName ?? "칭찬 인증서 · JPG/PNG · 8MB 이하"}
@@ -166,6 +190,12 @@ export default function EntryForm() {
                 className="rise mt-3 rounded-[10px] bg-[#fff4f4] px-3.5 py-2.5"
                 style={{ animationDelay: "220ms" }}
             >
+                {isResubmit && (
+                    <p className="t-caption mb-1 text-body">
+                        다시 제출하면 기존 사진이 새 사진으로 바뀌고 검수를 다시
+                        받습니다.
+                    </p>
+                )}
                 <p className="t-caption leading-relaxed text-danger">{WARNING}</p>
                 <label className="mt-1.5 flex cursor-pointer items-center gap-2">
                     <input
@@ -200,6 +230,8 @@ export default function EntryForm() {
                         />
                         올리는 중…
                     </>
+                ) : isResubmit ? (
+                    "다시 제출하기"
                 ) : (
                     "응모하기"
                 )}

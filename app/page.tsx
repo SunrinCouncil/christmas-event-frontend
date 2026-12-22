@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
+import Link from "next/link";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import EntryForm from "@/components/EntryForm";
@@ -42,7 +43,7 @@ const CONFETTI = Array.from({ length: 26 }, (_, index) => {
 });
 
 type HomeProps = {
-    searchParams: Promise<{ error?: string }>;
+    searchParams: Promise<{ error?: string; resubmit?: string }>;
 };
 
 export default function Home({ searchParams }: HomeProps) {
@@ -56,14 +57,13 @@ export default function Home({ searchParams }: HomeProps) {
 async function HomeContent({ searchParams }: HomeProps) {
     // Supabase 인증은 Date.now()를 읽으므로 프리렌더에서 빼야 한다. cookies()만으로는 부족하다.
     await io();
+    const { error, resubmit } = await searchParams;
     const supabase = await createClient();
     const {
         data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-        const { error } = await searchParams;
-
         return (
             <Shell>
                 <div
@@ -143,12 +143,21 @@ async function HomeContent({ searchParams }: HomeProps) {
 
     return (
         <Suspense fallback={<Shell>불러오는 중…</Shell>}>
-            <EntryStatus email={user.email} />
+            <EntryStatus
+                email={user.email}
+                resubmit={resubmit === "1"}
+            />
         </Suspense>
     );
 }
 
-async function EntryStatus({ email }: { email?: string }) {
+async function EntryStatus({
+    email,
+    resubmit = false,
+}: {
+    email?: string;
+    resubmit?: boolean;
+}) {
     const supabase = await createClient();
     // 테이블 직접 조회는 GRANT 설정에 따라 42501이 날 수 있어, security definer RPC로 읽는다.
     const { data: entryRows, error: entryError } = await supabase.rpc(
@@ -215,12 +224,61 @@ async function EntryStatus({ email }: { email?: string }) {
     }
 
     if (!(await hasDatePassed(REVEAL_DATE))) {
+        if (resubmit) {
+            if (await hasDatePassed(ENTRY_CLOSE)) {
+                return (
+                    <Shell>
+                        <h1 className="t-h3 mt-4 text-white">
+                            다시 제출할 수 없습니다.
+                        </h1>
+                        <p className="t-small mt-2 text-white/80">
+                            응모 기간이 끝났습니다.
+                        </p>
+                        <div className="mt-auto pt-10">
+                            <Link
+                                href="/"
+                                className="tds-focus t-small inline-flex min-h-11 items-center rounded-[6px] px-3 font-semibold text-white/70 underline underline-offset-4"
+                            >
+                                돌아가기
+                            </Link>
+                        </div>
+                    </Shell>
+                );
+            }
+
+            return (
+                <Shell>
+                    <h1 className="t-h3 rise mt-3 text-white">
+                        칭찬 인증서 다시 제출하기
+                    </h1>
+                    <p
+                        className="t-caption rise mt-1 break-words text-white/70"
+                        style={{ animationDelay: "60ms" }}
+                    >
+                        {email}
+                    </p>
+                    <EntryForm
+                        mode="resubmit"
+                        initialTeacherName={entry.teacher_name}
+                    />
+                    <div className="mt-auto pt-3">
+                        <Link
+                            href="/"
+                            className="tds-focus t-small inline-flex min-h-11 items-center rounded-[6px] px-3 font-semibold text-white/70 underline underline-offset-4"
+                        >
+                            돌아가기
+                        </Link>
+                    </div>
+                </Shell>
+            );
+        }
+
         return (
             <>
                 <RibbonIntro />
                 <Shell>
-                    <div className="flex flex-1 flex-col items-center justify-center pb-8 text-center">
-                        <div className="h-[clamp(180px,30dvh,300px)] w-full">
+                    <div className="flex flex-1 flex-col items-center justify-center pb-6 text-center">
+                        <div className="h-[clamp(160px,26dvh,280px)] w-full">
                             <TreeScene lit />
                         </div>
                         <h1 className="t-h1 pop mt-2 text-white">
@@ -233,13 +291,20 @@ async function EntryStatus({ email }: { email?: string }) {
                             {email} · {entry.teacher_name} 선생님
                         </p>
                         <p
-                            className="t-body rise mt-4 text-white/80"
+                            className="t-body rise mt-3 text-white/80"
                             style={{ animationDelay: "220ms" }}
                         >
                             당첨 발표는 {REVEAL_DAY_LABEL}입니다.
                             <br />
                             그날 다시 접속해 확인해 주세요.
                         </p>
+                        <Link
+                            href="/?resubmit=1"
+                            className="tds-focus t-body rise mt-3 inline-flex min-h-11 items-center rounded-[6px] px-3 font-semibold text-white/85 underline underline-offset-4"
+                            style={{ animationDelay: "300ms" }}
+                        >
+                            칭찬 인증서 다시 제출하기
+                        </Link>
                     </div>
                     <SignOutButton center />
                 </Shell>
